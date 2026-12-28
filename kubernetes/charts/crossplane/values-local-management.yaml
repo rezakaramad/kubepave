@@ -17,7 +17,7 @@ vaultProvider:
   # here once after the first bootstrap and commit. When set, the xtenantargo
   # composition turns on per-tenant OpenBao OIDC SSO (Policy/Group/GroupAlias) in
   # the tenant-management chart. Leave empty to keep human SSO objects off.
-  oidcAccessor: "auth_oidc_7dec335f"
+  oidcAccessor: "auth_oidc_3c54b100"
   tenantAccessor: "auth_jwt_7f02bd7d"
 
   platformRoles:
