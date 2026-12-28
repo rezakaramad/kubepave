@@ -18,7 +18,7 @@ vaultProvider:
   # composition turns on per-tenant OpenBao OIDC SSO (Policy/Group/GroupAlias) in
   # the tenant-management chart. Leave empty to keep human SSO objects off.
   oidcAccessor: "auth_oidc_a0818ad2"
-  tenantAccessor: "auth_jwt_7f02bd7d"
+  tenantAccessor: "auth_jwt_745d21d8"
 
   platformRoles:
     - name: keycloak
