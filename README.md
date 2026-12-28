@@ -130,7 +130,7 @@ Bootstrap everything at once:
 task kind:up
 ```
 
-Load the Argo CD admin password and Vault token into your shell:
+Load the Argo CD admin password and OpenBao token into your shell:
 
 ```bash
 source .platform.env
@@ -139,7 +139,7 @@ source .platform.env
 Copy secrets to your clipboard:
 
 ```bash
-printf %s "$VAULT_ROOT_TOKEN" | xclip -selection clipboard
+printf %s "$OPENBAO_ROOT_TOKEN" | xclip -selection clipboard
 ```
 ```bash
 printf %s "$ARGOCD_ADMIN_PASSWORD" | xclip -selection clipboard
@@ -180,6 +180,11 @@ grep OPENBAO_OIDC_ACCESSOR .platform.env
 Paste that value into `vaultProvider.oidcAccessor` in
 [`kubernetes/charts/crossplane/values-local-management.yaml`](kubernetes/charts/crossplane/values-local-management.yaml),
 then sync the crossplane release so the tenant `GroupAlias` picks it up.
+
+The tenant JWT backend (`jwt-development-tenants`) has its own accessor that
+goes stale the same way. Copy `OPENBAO_TENANT_ACCESSOR` from `.platform.env`
+into `vaultProvider.tenantAccessor` in the same file, otherwise tenants cannot
+read their secrets.
 
 > ⚠️ Required after every `task kind:up` (or any time OpenBao is recreated),
 > because the mount accessor is regenerated each time.

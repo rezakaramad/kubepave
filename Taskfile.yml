@@ -82,8 +82,9 @@ tasks:
           echo "✅ OIDC accessor in kubernetes/charts/crossplane/values-local-management.yaml is up to date ($accessor)"
         fi
   kind:down:
-    desc: "Tear down the kind clusters and reset local DNS"
+    desc: "Delete all tenants (and their GitHub/Entra ID resources), then tear down the kind clusters and reset local DNS"
     cmds:
+      - cd local/kind && bash setup-tenants.sh destroy
       - cd local/kind && bash setup-clusters.sh destroy
       - cd local/kind && bash setup-dns.sh reset
   azure:local:up:

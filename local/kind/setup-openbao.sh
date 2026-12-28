@@ -273,6 +273,8 @@ configure_tenant_jwt() {
     warn "Update it and commit, or tenants cannot read their secrets."
   fi
 
+  save_tenant_accessor "$accessor"
+
   bao_exec "rm -f ${ca_path}"
 
   ok "$auth_path configured (accessor: $accessor)"
@@ -460,6 +462,25 @@ save_oidc_accessor() {
 
   chmod 600 "$creds_file"
   ok "OPENBAO_OIDC_ACCESSOR saved to $creds_file"
+}
+
+
+# Persist the tenant JWT mount accessor so it can be copied into the crossplane
+# values (vaultProvider.tenantAccessor) after each bootstrap.
+save_tenant_accessor() {
+  # Function arguments:
+  #   $1: tenant JWT mount accessor
+  local accessor="$1"
+  local creds_file="$REPO_ROOT/.platform.env"
+
+  if grep -q 'OPENBAO_TENANT_ACCESSOR' "$creds_file" 2>/dev/null; then
+    sed -i "s|^export OPENBAO_TENANT_ACCESSOR=.*|export OPENBAO_TENANT_ACCESSOR=\"${accessor}\"|" "$creds_file"
+  else
+    echo "export OPENBAO_TENANT_ACCESSOR=\"${accessor}\"" >> "$creds_file"
+  fi
+
+  chmod 600 "$creds_file"
+  ok "OPENBAO_TENANT_ACCESSOR saved to $creds_file"
 }
 
 
