@@ -34,7 +34,7 @@ resource "azuread_application" "argocd" {
 
   # Whoever run the tofu apply will be the owner of the application, and can manage it in the Azure portal.
   # Plus, the Crossplane service principal needs to modify the app roles, so we add it as an owner too.
-  owners = [ 
+  owners = [
     data.azuread_client_config.current.object_id,
     azuread_service_principal.crossplane.object_id
   ]
@@ -69,7 +69,7 @@ resource "azuread_service_principal" "argocd" {
   app_role_assignment_required = true
 
   # Whoever run the tofu apply will be the owner of the service principal, and can manage it in the Azure portal.
-  owners = [ data.azuread_client_config.current.object_id ]
+  owners = [data.azuread_client_config.current.object_id]
 }
 
 # Create a client secret for the Argo CD application
@@ -103,9 +103,9 @@ resource "azuread_application_password" "argocd" {
 # Argo CD admin role: can do everything in Argo CD
 resource "azuread_application_app_role" "argocd_admin" {
   application_id = azuread_application.argocd.id
-  
+
   # This is a fixed UUID that we can hardcode since it won't change
-  role_id        = "c9e9bd06-4b17-4559-85b0-f2a17bd8cb8f"
+  role_id = "c9e9bd06-4b17-4559-85b0-f2a17bd8cb8f"
 
   allowed_member_types = ["User"]
   description          = "Argo CD Administers can perform all operations in Argo CD, including managing applications, repositories, and settings."
@@ -263,7 +263,7 @@ output "grafana_client_secret_value" {
 resource "azuread_application" "crossplane" {
   display_name     = "Crossplane"
   sign_in_audience = "AzureADMyOrg"
-  owners = [ data.azuread_client_config.current.object_id ]
+  owners           = [data.azuread_client_config.current.object_id]
 
   required_resource_access {
     resource_app_id = data.azuread_service_principal.msgraph.client_id
@@ -311,6 +311,20 @@ resource "azuread_application_password" "crossplane" {
   lifecycle {
     ignore_changes = all
   }
+}
+
+# Lets provider-azuread on each kind cluster sign in with its ServiceAccount token instead of the password.
+# Entra reads the issuer's keys from GitHub Pages (local/kind/publish-oidc.sh); the ServiceAccount is set by
+# the provider's DeploymentRuntimeConfig in the crossplane chart.
+resource "azuread_application_federated_identity_credential" "crossplane" {
+  for_each = toset(["management", "development"])
+
+  application_id = azuread_application.crossplane.id
+  display_name   = "kind-${each.key}"
+  description    = "provider-azuread on the ${each.key} kind cluster"
+  issuer         = "https://rezakaramad.github.io/kubepave/${each.key}"
+  subject        = "system:serviceaccount:crossplane-system:azuread-provider"
+  audiences      = ["api://AzureADTokenExchange"]
 }
 
 # Role assignments
@@ -369,7 +383,7 @@ output "crossplane_client_secret_value" {
 resource "azuread_application" "keycloak" {
   display_name     = "Keycloak"
   sign_in_audience = "AzureADMyOrg"
-  owners = [ data.azuread_client_config.current.object_id ]
+  owners           = [data.azuread_client_config.current.object_id]
 
   # When this user logs in, put their group memberships into the token 
   # so Keycloak can resolve which groups the signed-in user belongs to (e.g. platform-admins).
@@ -470,7 +484,7 @@ resource "azuread_application" "backstage" {
 
     # openid — required for OIDC sign-in
     resource_access {
-      id   = "37f7f235-527c-4136-accd-4a02d197296e"
+      id = "37f7f235-527c-4136-accd-4a02d197296e"
       // Two values are possible: "Scope" or "Role". 
       // Scope is for delegated permissions (user context), Role is for application permissions (app context).
       // The app borrows the user's permissions for the duration of that user's session.
@@ -509,7 +523,7 @@ resource "azuread_application" "backstage" {
   }
 
   lifecycle {
-    ignore_changes = [ app_role ]
+    ignore_changes = [app_role]
   }
 }
 
