@@ -9,5 +9,10 @@ metadata:
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
   package: {{ .Values.entraIdProvider.providerPackage }}
+  {{- if eq .Values.entraIdProvider.auth.method "oidc" }}
+  # Runs the provider as the azuread-provider ServiceAccount, the subject Entra's federated credential trusts.
+  runtimeConfigRef:
+    name: provider-azuread
+  {{- end }}
 
 {{- end }}

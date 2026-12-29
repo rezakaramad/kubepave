@@ -13,12 +13,13 @@ entraIdProvider:
   enabled: false
   providerPackage: <upsert-in-env-values-file>
   activatedResources: []
-  # auth.method controls how the provider authenticates to Azure AD.
-  # "secret" = Vault-backed ExternalSecret (local/non-GCP clusters)
-  # "oidc"   = GKE Workload Identity token file (GCP clusters)
+  # auth.method controls how the provider authenticates to Entra ID.
+  # "secret" = client secret from OpenBao through an ExternalSecret
+  # "oidc"   = the provider's ServiceAccount token, trusted by a federated identity credential on the app.
+  #            Needs a public ServiceAccount issuer (see local/kind/publish-oidc.sh).
   auth:
     method: <upsert-in-env-values-file> # secret | oidc
-    # You need to set the below values when method=oidc (GCP Workload Identity)
+    # Required when method=oidc.
     tenantID: <upsert-in-env-values-file>
     clientID: <upsert-in-env-values-file>
 
