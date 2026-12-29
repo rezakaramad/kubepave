@@ -4,9 +4,8 @@ Standalone OpenBao bootstrapped via a `postStart` hook (init, unseal, policies, 
 engines). JWT auth backends and roles are configured afterwards by
 [`setup-openbao.sh`](../../../local/kind/setup-openbao.sh).
 
-OpenBao is an open-source fork of Vault; the chart, CLI (`bao`), and API are
-drop-in compatible. This chart mirrors the [`vault`](../vault) chart so the two
-can be swapped without touching downstream consumers.
+OpenBao is an open-source fork of Vault; the CLI (`bao`) and API are drop-in
+compatible, so consumers use their Vault integrations against it.
 
 ## Auth
 
