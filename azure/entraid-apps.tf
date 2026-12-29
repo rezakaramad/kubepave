@@ -280,7 +280,7 @@ resource "azuread_application" "crossplane" {
       type = "Role"
     }
 
-    # Application.ReadWrite.All role
+    # Application.ReadWrite.OwnedBy role, so Crossplane can only manage apps it owns
     resource_access {
       id   = "18a4783c-866b-4cc7-a460-3d5e5662c884"
       type = "Role"
@@ -328,7 +328,7 @@ resource "azuread_app_role_assignment" "crossplane_groups" {
   app_role_id         = "62a82d76-70ea-41e2-9197-370581804d09"
 }
 
-# Application.ReadWrite.All
+# Application.ReadWrite.OwnedBy
 resource "azuread_app_role_assignment" "crossplane_apps" {
   principal_object_id = azuread_service_principal.crossplane.object_id
   resource_object_id  = data.azuread_service_principal.msgraph.object_id
