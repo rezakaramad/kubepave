@@ -20,6 +20,14 @@ spec:
     automated:
       prune: true
       selfHeal: true
+    # Sync waves do not wait for the crossplane app to be healthy, so on a fresh cluster the XTenant API
+    # may not exist yet. Keep retrying (about 40 minutes) instead of giving up until the next tenants commit.
+    retry:
+      limit: 10
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
     syncOptions:
     - ServerSideApply=true
     - ApplyOutOfSyncOnly=true
