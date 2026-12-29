@@ -6,16 +6,19 @@ keycloakProvider:
   enabled: false
   providerPackage: xpkg.upbound.io/crossplane-contrib/provider-keycloak:v2.7.2
 
-azureADProvider:
+entraIdProvider:
   enabled: true
   providerPackage: xpkg.upbound.io/upbound/provider-azuread:v2.2.1
+  auth:
+    method: secret
+  # Only what XAppRegistration composes; tenants never create these directly.
   activatedResources:
     - applications.applications.azuread.m.upbound.io
     - principals.serviceprincipals.azuread.m.upbound.io
     - approles.applications.azuread.m.upbound.io
     - roleassignments.app.azuread.m.upbound.io
-    - federatedidentitycredentials.applications.azuread.m.upbound.io
-    - groups.groups.azuread.m.upbound.io
+    - passwords.applications.azuread.m.upbound.io
+    - permissiongrants.serviceprincipaldelegated.azuread.m.upbound.io
 
 secretStore:
   provider:
@@ -26,5 +29,9 @@ secretStore:
 
 compositeResources:
   xWebApp:
+    enabled: true
+    packageTag: v0.1.0
+
+  xAppRegistration:
     enabled: true
     packageTag: v0.1.0

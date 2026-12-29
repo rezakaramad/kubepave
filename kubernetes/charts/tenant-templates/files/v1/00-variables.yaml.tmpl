@@ -4,6 +4,7 @@
 [[- $oidcAccessor := $settings.oidcAccessor | default "" ]]
 [[- $tenant := .observed.composite.resource.metadata.name ]]
 [[- $short := .observed.composite.resource.spec.shortName ]]
+[[- $grafana := dig "grafana" "enabled" false .observed.composite.resource.spec ]]
 [[- $project := $settings.project ]]
 [[- $argoNamespace := $settings.argoNamespace ]]
 [[- $tenantLabel := $settings.tenantLabelKey ]]

@@ -101,22 +101,10 @@ spec:
       # Platform Crossplane Resources
     - group: "platform.rezakara.demo"
       kind: "XDeployment"
-    - group: "platform.rezakara.demo"
+    - group: "idp.rezakara.demo"
       kind: "XAppRegistration"
     - group: "platform.rezakara.demo"
       kind: "XValkey"
-
-      # Crossplane AzureAD
-    - group: applications.azuread.m.upbound.io
-      kind: Application
-    - group: applications.azuread.m.upbound.io
-      kind: AppRole
-    - group: applications.azuread.m.upbound.io
-      kind: FederatedIdentityCredential
-    - group: app.azuread.m.upbound.io
-      kind: RoleAssignment
-    - group: serviceprincipals.azuread.m.upbound.io
-      kind: Principal
 
       # External Secret
     - group: external-secrets.io
