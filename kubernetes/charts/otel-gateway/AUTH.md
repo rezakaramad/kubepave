@@ -127,27 +127,25 @@ exporters:
 
 Each collector pod mounts a projected ServiceAccount token with the audience `otel-gateway`. The kubelet rotates it, so no secret is stored anywhere. The collector sends the file's contents as the bearer token (`bearertokenauth` reads the token from `filename` and reloads it when the kubelet rotates it, including the symlink swap of projected volumes; verified in the extension source at v0.161.0).
 
-- The issuer is the cluster's API server, which signs the tokens. The gateway needs the cluster's issuer URL and its public signing keys (see "Trusting more than one cluster").
+- The cluster's API server signs the tokens. The gateway needs the cluster's issuer URL and its public signing keys (see "Trusting more than one cluster").
 - Any pod can request a token with any audience for its own ServiceAccount. A valid token therefore proves only "some pod in that cluster". Restrict who is accepted as described next.
 
 ##### Trusting more than one cluster
 
 When collectors run in several clusters, such as the management and the development cluster, the gateway needs the issuer of each one and a way to reach its signing keys.
 
-- **Each cluster needs its own issuer URL.** The extension chooses the provider by the token's `iss` claim, so two clusters with the same issuer cannot be told apart. Managed clusters such as GKE already have a unique, public issuer. kind clusters all default to `https://kubernetes.default.svc.cluster.local`, so each of them needs its own `service-account-issuer` API server argument. Here each cluster uses its API server's own name, `https://api.mgmt.k8s.rezakara.demo:6443` for management and `https://api.dev.k8s.rezakara.demo:6443` for development (with `api-audiences` kept at the default so Vault/OpenBao and ESO audiences do not change).
-- **The issuer URL must serve OIDC discovery.** The extension fetches `<issuer_url>/.well-known/openid-configuration`, and the `issuer` in that document must equal the URL. That is why the development issuer is a name that resolves to its API server rather than an arbitrary string.
-- **Both clusters are fetched live.** The gateway has no copy of any key. `issuer_ca_path` points at the pod's service account CA, which trusts both API servers because the kind clusters share one CA. The API servers must allow anonymous reads of the discovery endpoints (`setup-openbao.sh` grants this). The extension needs to reach each issuer at startup and periodically afterwards, so the gateway cannot start while either API server is down.
+- **Each cluster needs its own issuer URL.** The extension chooses the provider by the token's `iss` claim, so two clusters with the same issuer cannot be told apart. Managed clusters such as GKE already have a unique, public issuer. kind clusters all default to `https://kubernetes.default.svc.cluster.local`, so each of them needs its own `service-account-issuer` API server argument. Here each cluster has a public issuer on GitHub Pages, `https://rezakaramad.github.io/kubepave/management` and `https://rezakaramad.github.io/kubepave/development` (with `api-audiences` kept at the default so Vault/OpenBao and ESO audiences do not change). Entra ID needs them public for workload identity federation.
+- **The issuer URL must serve OIDC discovery.** The extension fetches `<issuer_url>/.well-known/openid-configuration`, and the `issuer` in that document must equal the URL. `local/kind/publish-oidc.sh` writes these documents and the keys to the `gh-pages` branch.
+- **Keys come from GitHub Pages.** The gateway has no copy of any key and trusts Pages through the system CAs (no `issuer_ca_path`, which would replace them). The extension needs to reach each issuer at startup and periodically afterwards, so the gateway cannot start without internet access. The extension in v0.163.0 has no `jwks_url`, so it cannot read the keys from the API servers like OpenBao and Kafka do.
 - **A cluster the gateway cannot reach** can still provide its keys as a file with `public_keys_file` (discovery is then off for that provider). Export them with `kubectl --context <cluster> get --raw /openid/v1/jwks`. The file has to be regenerated whenever that cluster's signing keys change.
 
 ```yaml
 extensions:
   oidc:
     providers:
-      - issuer_url: https://api.mgmt.k8s.rezakara.demo:6443        # management
-        issuer_ca_path: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+      - issuer_url: https://rezakaramad.github.io/kubepave/management   # management
         audience: otel-gateway
-      - issuer_url: https://api.dev.k8s.rezakara.demo:6443         # development
-        issuer_ca_path: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+      - issuer_url: https://rezakaramad.github.io/kubepave/development  # development
         audience: otel-gateway
 ```
 

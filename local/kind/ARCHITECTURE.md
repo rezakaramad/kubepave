@@ -125,8 +125,8 @@ Kubernetes as needed.
   (`jwt-development`) configured by `setup-openbao.sh`.
 
 OpenBao validates each pod's ServiceAccount token cryptographically: it fetches the
-cluster's public signing keys (JWKS) from that cluster's issuer URL
-(`https://api.<env>.k8s.rezakara.demo:6443/openid/v1/jwks`), like every other consumer.
+cluster's public signing keys (JWKS) from that cluster's API server
+(`https://api.<env>.k8s.rezakara.demo:6443/openid/v1/jwks`) and pins the cluster's public issuer.
 No long-lived reviewer token is needed.
 
 > **Operational note:** the local `bao` CLI version may differ from the server.
@@ -186,7 +186,8 @@ trusts the other cluster's API server, so a workload can read the other cluster'
 `/openid/v1/jwks` live, with no copied keys or extra truststore. Kafka's external listener does this
 to validate development tokens.
 
-The ServiceAccount signing keys (`sa.key`) stay per cluster, so each cluster keeps its own issuer.
+The ServiceAccount signing keys stay per cluster (`kind-configs/.crt/<cluster>/sa.{key,pub}`), so each
+cluster keeps its own issuer. They are generated once and mounted like the CA, so they survive cluster rebuilds.
 The shared CA key can mint certificates trusted by both clusters; that is acceptable for a local lab only.
 
 ### ServiceAccount issuers and key discovery
@@ -195,30 +196,32 @@ Each cluster signs its ServiceAccount tokens with its own key and puts its own i
 The issuers differ on purpose: a consumer that trusts more than one cluster picks the provider by `iss`,
 so two clusters with the same issuer cannot be told apart.
 
-| Cluster | API server name = issuer (`iss`) | Set in |
+| Cluster | Issuer (`iss`) | Set in |
 |---|---|---|
-| management | `https://api.mgmt.k8s.rezakara.demo:6443` | `kind-configs/management.yaml`, `MANAGEMENT_SA_ISSUER` in `libs/common.sh` |
-| development | `https://api.dev.k8s.rezakara.demo:6443` | `kind-configs/development.yaml`, `DEVELOPMENT_SA_ISSUER` in `libs/common.sh` |
+| management | `https://rezakaramad.github.io/kubepave/management` | `kind-configs/management.yaml`, `MANAGEMENT_SA_ISSUER` in `libs/common.sh` |
+| development | `https://rezakaramad.github.io/kubepave/development` | `kind-configs/development.yaml`, `DEVELOPMENT_SA_ISSUER` in `libs/common.sh` |
 
-Every issuer is a URL that serves its own OIDC discovery document
-(`<issuer>/.well-known/openid-configuration`), whose `issuer` equals that URL. That is why each issuer is the
-API server's own name and not an arbitrary string. The name is added to the API server cert (`certSANs`) and
-set as `service-account-jwks-uri` when the cluster is created. Docker assigns the node IPs, so
-`setup-clusters.sh` points both names at them in both clusters' CoreDNS (`hosts` block for `rezakara.demo`)
-once the clusters are up, which keeps the issuers stable whatever IPs the nodes get. `api-audiences` is set to
-the kubeadm default (`https://kubernetes.default.svc.cluster.local`) on both clusters, so OpenBao and ESO
-audiences do not change.
+The issuers are public because Entra ID (workload identity federation, used by Crossplane's provider-azuread)
+reads `<issuer>/.well-known/openid-configuration` and the keys from the internet. Entra ID never connects to
+the clusters. `publish-oidc.sh` writes both files from each cluster's `sa.pub` into the `gh-pages` branch of
+kubepave, which GitHub Pages serves. A ruleset lets only the repository admin push to `gh-pages` and blocks
+force pushes and deletion: whoever can change those keys can impersonate the clusters to Entra ID.
+`api-audiences` is set to the kubeadm default (`https://kubernetes.default.svc.cluster.local`) on both clusters,
+so OpenBao and ESO audiences do not change.
 
-No signing key is copied anywhere. Whoever validates a token reads the keys live from the issuing API server,
-and trusts it through the shared cluster CA (a pod's default service account CA):
+In-cluster consumers do not depend on GitHub. They pin the public issuer but read the same keys live from the
+issuing API server, trusted through the shared cluster CA (a pod's default service account CA). Docker assigns
+the node IPs, so `setup-clusters.sh` points both API server names at them in both clusters' CoreDNS (`hosts`
+block for `rezakara.demo`) once the clusters are up.
 
 | Consumer | Validates | Keys fetched from |
 |---|---|---|
 | Kafka `tls` listener | management | `https://api.mgmt.k8s.rezakara.demo:6443/openid/v1/jwks` |
 | Kafka `external` listener | development | `https://api.dev.k8s.rezakara.demo:6443/openid/v1/jwks` |
 | SeaweedFS STS | management | `https://api.mgmt.k8s.rezakara.demo:6443/openid/v1/jwks` |
-| otel-gateway (`oidc` extension) | management and development | discovery at each issuer URL |
+| otel-gateway (`oidc` extension) | management and development | discovery at each public issuer (GitHub Pages) |
 | OpenBao `jwt-management`, `jwt-development`, `jwt-development-tenants` | management / development | `https://api.mgmt.k8s.rezakara.demo:6443/openid/v1/jwks` / `https://api.dev.k8s.rezakara.demo:6443/openid/v1/jwks` |
+| Entra ID (federated credentials on the Crossplane app) | management and development | each public issuer (GitHub Pages) |
 
 OpenBao must not depend on the Gateway (see "Why the development cluster needs no identity seed"). The
 API server names resolve through CoreDNS `hosts` entries, which need neither the Gateway nor PowerDNS. Both API servers allow anonymous reads

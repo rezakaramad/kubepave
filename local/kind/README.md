@@ -63,8 +63,14 @@ Run from `systems/local/kind/`. Each step is idempotent.
    clusters, enables promiscuous mode, and patches CoreDNS in both to forward
    `rezakara.demo` to PowerDNS. Both clusters are created with one shared cluster CA
    (generated once in `kind-configs/.crt/`, gitignored), so each cluster's service
-   account CA already trusts the other's API server. `destroy` tears them down;
+   account CA already trusts the other's API server. Each cluster also gets its own
+   ServiceAccount signing key (`kind-configs/.crt/<cluster>/sa.key`), generated once and
+   reused, so its published keys stay valid across rebuilds. `destroy` tears them down;
    `status` shows state.
+   - **After a new signing key** (first run, or after deleting `kind-configs/.crt/<cluster>/`
+     to rotate), run `./publish-oidc.sh <gh-pages checkout>` and push `gh-pages`. Entra ID reads
+     the keys from there to trust the clusters' tokens (see "ServiceAccount issuers" in
+     [ARCHITECTURE.md](ARCHITECTURE.md)).
 2. **`setup-cilium.sh install`** — installs Cilium (CNI + L2 load-balancer) and
    configures a `CiliumLoadBalancerIPPool` + `CiliumL2AnnouncementPolicy` per
    cluster, carved from the upper end of the kind Docker bridge CIDR.
@@ -84,8 +90,8 @@ Run from `systems/local/kind/`. Each step is idempotent.
 7. **`setup-secrets.sh`** — reads secrets from `pass` and writes them to OpenBao
    (GitHub Apps, Azure AD, PowerDNS, Next Insight) and registers the development
    cluster with ArgoCD (pull model) by storing its API server + token in OpenBao.
-   Cluster signing keys are not copied anywhere: every consumer reads them live from the
-   issuing API server (see "ServiceAccount issuers" in [ARCHITECTURE.md](ARCHITECTURE.md)).
+   Cluster signing keys are not copied into the clusters: in-cluster consumers read them live
+   from the issuing API server (see "ServiceAccount issuers" in [ARCHITECTURE.md](ARCHITECTURE.md)).
 8. **`setup-trust.sh`** — copies the root CA Secret from the management cluster
    to the development cluster, verifies it, and installs it into the Java / browser
    (NSS) / system trust stores.
@@ -124,8 +130,10 @@ Not HTTP, so not behind Traefik:
 |---------|---------|-------|
 | Kafka bootstrap | `kafka.mgmt.rezakara.demo:9094` | `external` listener, SASL_SSL with a ServiceAccount token |
 | Kafka brokers | `kafka-<id>.mgmt.rezakara.demo:9094` | one per broker, advertised to clients |
-| Management API server | `https://api.mgmt.k8s.rezakara.demo:6443` | also the management issuer |
-| Development API server | `https://api.dev.k8s.rezakara.demo:6443` | also the development issuer |
+| Management API server | `https://api.mgmt.k8s.rezakara.demo:6443` | serves the management keys in-cluster |
+| Development API server | `https://api.dev.k8s.rezakara.demo:6443` | serves the development keys in-cluster |
+| Management issuer | `https://rezakaramad.github.io/kubepave/management` | GitHub Pages, `gh-pages` branch |
+| Development issuer | `https://rezakaramad.github.io/kubepave/development` | GitHub Pages, `gh-pages` branch |
 
 ArgoCD supports both Azure AD SSO and the local `admin` account. Retrieve the
 admin password with:

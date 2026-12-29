@@ -20,6 +20,13 @@ nodes:
       - hostPath: ./kind-configs/.crt/ca.key
         containerPath: /etc/kubernetes/pki/ca.key
         readOnly: true
+      # This cluster's own ServiceAccount signing key, stable so the published keys stay valid.
+      - hostPath: ./kind-configs/.crt/development/sa.key
+        containerPath: /etc/kubernetes/pki/sa.key
+        readOnly: true
+      - hostPath: ./kind-configs/.crt/development/sa.pub
+        containerPath: /etc/kubernetes/pki/sa.pub
+        readOnly: true
     extraPortMappings: []
     kubeadmConfigPatches:
       - |
@@ -27,9 +34,10 @@ nodes:
         nodeRegistration:
           kubeletExtraArgs:
             node-labels: "ingress-ready=true"
-      # The issuer is the API server's own name, so OIDC discovery works from the management cluster and the
-      # issuer differs from management's. Keep the name in sync with DEVELOPMENT_API_HOST in libs/common.sh.
-      # certSANs puts it in the API server cert; setup-clusters.sh makes CoreDNS resolve it to the node IP.
+      # The issuer is a public URL on GitHub Pages, where publish-oidc.sh puts the discovery document and keys,
+      # so Entra ID can verify this cluster's tokens. It differs from management's. Keep it in sync with
+      # DEVELOPMENT_SA_ISSUER and the API server name with DEVELOPMENT_API_HOST in libs/common.sh.
+      # certSANs puts the name in the API server cert; setup-clusters.sh makes CoreDNS resolve it to the node IP.
       # api-audiences keeps the default audience, which it would otherwise derive from the issuer.
       - |
         kind: ClusterConfiguration
@@ -39,6 +47,6 @@ nodes:
             - 127.0.0.1
             - api.dev.k8s.rezakara.demo
           extraArgs:
-            service-account-issuer: "https://api.dev.k8s.rezakara.demo:6443"
-            service-account-jwks-uri: "https://api.dev.k8s.rezakara.demo:6443/openid/v1/jwks"
+            service-account-issuer: "https://rezakaramad.github.io/kubepave/development"
+            service-account-jwks-uri: "https://rezakaramad.github.io/kubepave/development/openid/v1/jwks"
             api-audiences: "https://kubernetes.default.svc.cluster.local"

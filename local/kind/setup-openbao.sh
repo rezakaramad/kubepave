@@ -24,8 +24,9 @@ set -euo pipefail
 #     oidc — central human-operator method (Entra ID).
 #
 # OpenBao validates pod JWTs by fetching each cluster's public signing keys (JWKS) from that
-# cluster's issuer URL (<issuer>/openid/v1/jwks, see sa_issuer), the same way every other consumer does.
-# The issuer names resolve through CoreDNS and the API server cert is signed by the shared cluster CA.
+# cluster's API server (<api>/openid/v1/jwks, see cluster_api_url) and pins the public issuer (sa_issuer).
+# The API server names resolve through CoreDNS and their cert is signed by the shared cluster CA, so
+# OpenBao needs no internet access.
 # The KV bootstrap (init/unseal/mounts/
 # policies) is done by the chart postStart hook; this script only adds the parts
 # that need cluster API access (JWKS) plus OIDC.
@@ -106,7 +107,7 @@ configure_platform_cluster_jwt() {
   local cluster=$1
   local auth_path="jwt-${cluster}"
   local jwks_url ca_path
-  jwks_url="$(sa_issuer "$cluster")/openid/v1/jwks"
+  jwks_url="$(cluster_api_url "$cluster")/openid/v1/jwks"
 
   log "Configuring platform JWT auth for $cluster (path: $auth_path, JWKS: $jwks_url)..."
 
@@ -182,7 +183,7 @@ configure_provider_admin_auth() {
   local cluster="management"
   local auth_path="jwt-management"
   local jwks_url ca_path
-  jwks_url="$(sa_issuer "$cluster")/openid/v1/jwks"
+  jwks_url="$(cluster_api_url "$cluster")/openid/v1/jwks"
 
   log "Configuring ROOT provider-vault admin auth (path: $auth_path, JWKS: $jwks_url)..."
 
@@ -234,7 +235,7 @@ configure_tenant_jwt() {
   local cluster="development"
   local auth_path="jwt-development-tenants"
   local jwks_url ca_path
-  jwks_url="$(sa_issuer "$cluster")/openid/v1/jwks"
+  jwks_url="$(cluster_api_url "$cluster")/openid/v1/jwks"
 
   log "Configuring ROOT $auth_path backend (namespace-scoped user_claim)..."
 

@@ -39,16 +39,21 @@ TRAEFIK_NS="platform-system"
 # DNS
 DNS_DOMAIN="rezakara.demo"
 
-# Each cluster's API server name. It is in the API server cert and is the service account issuer, so it must
-# match kind-configs/{management,development}.yaml. setup-clusters.sh points both names at the node IPs in
+# Each cluster's API server name. It is in the API server cert, so it must match
+# kind-configs/{management,development}.yaml. setup-clusters.sh points both names at the node IPs in
 # both clusters' CoreDNS.
 MANAGEMENT_API_HOST="api.mgmt.k8s.${DNS_DOMAIN}"
 DEVELOPMENT_API_HOST="api.dev.k8s.${DNS_DOMAIN}"
+MANAGEMENT_API_URL="https://${MANAGEMENT_API_HOST}:6443"
+DEVELOPMENT_API_URL="https://${DEVELOPMENT_API_HOST}:6443"
 
-# ServiceAccount token issuers (the `iss` claim). Each is the cluster's API server name and serves that
-# cluster's OIDC discovery document. `api-audiences` stays the kubeadm default on both clusters.
-MANAGEMENT_SA_ISSUER="https://${MANAGEMENT_API_HOST}:6443"
-DEVELOPMENT_SA_ISSUER="https://${DEVELOPMENT_API_HOST}:6443"
+# ServiceAccount token issuers (the `iss` claim). They are public so Entra ID can read the discovery
+# documents and keys, which publish-oidc.sh writes to the gh-pages branch of kubepave. In-cluster consumers
+# fetch the same keys from the API servers instead. Must match kind-configs/{management,development}.yaml.
+# `api-audiences` stays the kubeadm default on both clusters.
+OIDC_PAGES_URL="https://rezakaramad.github.io/kubepave"
+MANAGEMENT_SA_ISSUER="${OIDC_PAGES_URL}/management"
+DEVELOPMENT_SA_ISSUER="${OIDC_PAGES_URL}/development"
 
 # LoadBalancer IP pools — carved from the upper end of the kind Docker bridge subnet.
 # The exact IPs are computed at runtime from the actual CIDR via get_lb_pool()

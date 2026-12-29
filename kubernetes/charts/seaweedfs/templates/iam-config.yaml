@@ -21,7 +21,7 @@ data:
           "type": "oidc",
           "enabled": true,
           "config": {
-            "issuer": "https://api.mgmt.k8s.rezakara.demo:6443",
+            "issuer": "https://rezakaramad.github.io/kubepave/management",
             "clientId": "seaweedfs-s3",
             "jwksUri": "https://api.mgmt.k8s.rezakara.demo:6443/openid/v1/jwks",
             "tlsCaCert": "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"

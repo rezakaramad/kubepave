@@ -312,7 +312,7 @@ EOF
       -o jsonpath='{.data.token}' | base64 -d)
 
     # The API server name resolves in management pods through CoreDNS (see setup-clusters.sh)
-    server="$(sa_issuer "$cluster")"
+    server="$(cluster_api_url "$cluster")"
 
     log "  server: $server"
 

@@ -106,6 +106,25 @@ ensure_cluster_ca() {
   ok "Cluster CA generated"
 }
 
+# Creates a cluster's ServiceAccount signing key pair once and reuses it across cluster rebuilds, so the
+# keys published by publish-oidc.sh stay valid. kubeadm reuses sa.key/sa.pub found in /etc/kubernetes/pki.
+# Delete the directory and re-publish to rotate.
+ensure_sa_keys() {
+  local cluster=$1
+  local dir="$CLUSTER_CA_DIR/$cluster"
+  if [ -s "$dir/sa.key" ] && [ -s "$dir/sa.pub" ]; then
+    return
+  fi
+
+  log "Generating ServiceAccount signing key for $cluster in $dir..."
+  mkdir -p "$dir"
+  openssl genrsa -out "$dir/sa.key" 2048 2>/dev/null
+  openssl rsa -in "$dir/sa.key" -pubout -out "$dir/sa.pub" 2>/dev/null
+  chmod 600 "$dir/sa.key"
+  chmod 644 "$dir/sa.pub"
+  warn "New signing key for $cluster: run publish-oidc.sh and push gh-pages, or Entra ID rejects its tokens"
+}
+
 # Returns the ServiceAccount token issuer (`iss`) of a kind cluster.
 sa_issuer() {
   local cluster=$1
@@ -113,6 +132,17 @@ sa_issuer() {
     echo "$DEVELOPMENT_SA_ISSUER"
   else
     echo "$MANAGEMENT_SA_ISSUER"
+  fi
+}
+
+# Returns the API server URL of a kind cluster. It serves the same keys as the published issuer at
+# /openid/v1/jwks, reachable from both clusters through CoreDNS.
+cluster_api_url() {
+  local cluster=$1
+  if [ "$cluster" = "$WORKLOAD_CLUSTER" ]; then
+    echo "$DEVELOPMENT_API_URL"
+  else
+    echo "$MANAGEMENT_API_URL"
   fi
 }
 

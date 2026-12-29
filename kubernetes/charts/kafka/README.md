@@ -60,7 +60,7 @@ Kubernetes JWKS endpoint `…/openid/v1/jwks`. Kubernetes' endpoint serves **onl
 Setting `oauth.include.accept.header="false"` stops the library sending that header. The JVM's
 default `Accept` then ends in `*/*`, which the API server accepts, so the broker reads the endpoint
 directly: `oauth.jwks.endpoint.uri="https://api.mgmt.k8s.rezakara.demo:6443/openid/v1/jwks"` (the management
-API server's name, which is also its issuer). The pod's own
+API server; the issuer it pins is the public `https://rezakaramad.github.io/kubepave/management`). The pod's own
 cluster CA (`/var/run/secrets/kubernetes.io/serviceaccount/ca.crt`) is the truststore, and the API
 server must allow anonymous reads of the discovery endpoints (the local kind setup already does).
 
@@ -68,7 +68,7 @@ server must allow anonymous reads of the discovery endpoints (the local kind set
 
 The `external` listener authenticates the same way (SA token, principal = SA name) but trusts the
 **development** cluster instead of the management one: `cluster.external.oauth.validIssuerUri` is the
-development API server's issuer (`https://api.dev.k8s.rezakara.demo:6443`, its own DNS name).
+development cluster's issuer (`https://rezakaramad.github.io/kubepave/development`).
 
 The broker fetches the development JWKS live from the development API server
 (`cluster.external.oauth.jwksEndpointUri`) with the same settings. Both

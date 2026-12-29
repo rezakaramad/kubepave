@@ -248,6 +248,7 @@ start() {
   ensure_cluster_ca
 
   for name in "${CLUSTER_ORDER[@]}"; do
+    ensure_sa_keys "$name"
     create_cluster "$name"
     echo "--------------------------------"
   done

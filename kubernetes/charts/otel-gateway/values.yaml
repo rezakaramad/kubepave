@@ -60,14 +60,13 @@ otelCollector:
       health_check:
         endpoint: ${env:MY_POD_IP}:13133
       # Accepts only a valid ServiceAccount JWT for the audience otel-gateway.
-      # The issuer is the `iss` claim, so each cluster has its own (see local/kind/README.md).
+      # The issuer is the `iss` claim, so each cluster has its own (see local/kind/README.md). The issuers are
+      # on GitHub Pages and the keys are fetched from there by discovery, trusted through the system CAs.
       oidc:
         providers:
-          - issuer_url: https://api.mgmt.k8s.rezakara.demo:6443
-            issuer_ca_path: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          - issuer_url: https://rezakaramad.github.io/kubepave/management
             audience: otel-gateway
-          - issuer_url: https://api.dev.k8s.rezakara.demo:6443
-            issuer_ca_path: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          - issuer_url: https://rezakaramad.github.io/kubepave/development
             audience: otel-gateway
       # Sets the tenant header from the tenant_id request metadata that the partitioning processor writes.
       headers_setter:

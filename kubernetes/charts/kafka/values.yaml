@@ -51,7 +51,7 @@ cluster:
           oauthbearer.sasl.jaas.config: >-
             org.apache.kafka.common.security.oauthbearer.OAuthBearerLoginModule required
             unsecuredLoginStringClaim_sub="kafka-broker"
-            oauth.valid.issuer.uri="https://api.mgmt.k8s.rezakara.demo:6443"
+            oauth.valid.issuer.uri="https://rezakaramad.github.io/kubepave/management"
             oauth.jwks.endpoint.uri="https://api.mgmt.k8s.rezakara.demo:6443/openid/v1/jwks"
             oauth.include.accept.header="false"
             oauth.ssl.truststore.location="/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
@@ -77,7 +77,7 @@ cluster:
     # Clients here present development cluster ServiceAccount tokens. That cluster has its own
     # token issuer and signing keys, so this listener validates against those, not the management ones.
     oauth:
-      validIssuerUri: https://api.dev.k8s.rezakara.demo:6443
+      validIssuerUri: https://rezakaramad.github.io/kubepave/development
       # The development API server's JWKS, fetched live. CoreDNS resolves the name (see setup-clusters.sh).
       jwksEndpointUri: https://api.dev.k8s.rezakara.demo:6443/openid/v1/jwks
 
