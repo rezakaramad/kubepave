@@ -198,26 +198,6 @@ create_argocd_app_registration_azure() {
 
 
 # -----------------------------------------------------------------------------
-# Azure AD App registration for Crossplane
-# -----------------------------------------------------------------------------
-create_crossplane_app_registration_azure() {
-  log "Writing Crossplane Entra ID App secret..."
-
-  local client_id tenant_id client_secret
-  client_id=$(pass show private/azure/entraid/apps/crossplane/client-id | head -n1)
-  tenant_id=$(pass show private/azure/entraid/apps/tenant-id | head -n1)
-  client_secret=$(pass show private/azure/entraid/apps/crossplane/client-secrets/crossplane/value | head -n1)
-
-  bao_kv_put "kv/crossplane/azure" \
-    "client_id"     "$client_id" \
-    "tenant_id"     "$tenant_id" \
-    "client_secret" "$client_secret"
-
-  ok "Crossplane Entra ID client secret written"
-}
-
-
-# -----------------------------------------------------------------------------
 # Keycloak credentials
 # Pushed under kv/keycloak/* so the keycloak chart's ExternalSecrets and
 # the bootstrap Job (both using the `keycloak` SA, role `keycloak`) can read them.
@@ -468,7 +448,6 @@ main() {
   create_github_app_secret_argocd
   create_github_app_secret_crossplane
   create_argocd_app_registration_azure
-  create_crossplane_app_registration_azure
   create_keycloak_secrets
   create_backstage_secrets
   create_seaweedfs_secrets

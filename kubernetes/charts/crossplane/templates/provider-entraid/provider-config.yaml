@@ -8,20 +8,13 @@ metadata:
     argocd.argoproj.io/sync-wave: "5"
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
-  {{- if eq .Values.entraIdProvider.auth.method "oidc" }}
+  # Signs in with the provider's ServiceAccount token (runtime-config.yaml), trusted by a federated identity
+  # credential on the app. No client secret exists.
   tenantID: {{ .Values.entraIdProvider.auth.tenantID }}
   clientID: {{ .Values.entraIdProvider.auth.clientID }}
   oidcTokenFilePath: /var/run/secrets/tokens/azure-token
   credentials:
     source: OIDCTokenFile
-  {{- else }}
-  credentials:
-    source: Secret
-    secretRef:
-      namespace: crossplane-system
-      name: azuread
-      key: credentials
-  {{- end }}
 
 ---
 {{- end }}

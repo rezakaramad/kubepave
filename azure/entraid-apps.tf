@@ -304,16 +304,7 @@ resource "azuread_service_principal" "crossplane" {
   client_id = azuread_application.crossplane.client_id
 }
 
-resource "azuread_application_password" "crossplane" {
-  application_id = azuread_application.crossplane.id
-  display_name   = "Crossplane"
-
-  lifecycle {
-    ignore_changes = all
-  }
-}
-
-# Lets provider-azuread on each kind cluster sign in with its ServiceAccount token instead of the password.
+# provider-azuread on each kind cluster signs in with its ServiceAccount token; the app has no password.
 # Entra reads the issuer's keys from GitHub Pages (local/kind/publish-oidc.sh); the ServiceAccount is set by
 # the provider's DeploymentRuntimeConfig in the crossplane chart.
 resource "azuread_application_federated_identity_credential" "crossplane" {
@@ -366,15 +357,6 @@ resource "azuread_app_role_assignment" "crossplane_delegated_grants" {
 # Crossplane outputs
 output "crossplane_client_id" {
   value = azuread_application.crossplane.client_id
-}
-
-output "crossplane_client_secret_id" {
-  value = azuread_application_password.crossplane.key_id
-}
-
-output "crossplane_client_secret_value" {
-  value     = azuread_application_password.crossplane.value
-  sensitive = true
 }
 
 # ---------------------------------------------------------------

@@ -63,8 +63,6 @@ store "grafana/client-secrets/grafana/id" "grafana_client_secret_id"
 # Crossplane
 # -------------------------------
 store "crossplane/client-id" "crossplane_client_id"
-store "crossplane/client-secrets/crossplane/value" "crossplane_client_secret_value"
-store "crossplane/client-secrets/crossplane/id" "crossplane_client_secret_id"
 
 # -------------------------------
 # Keycloak

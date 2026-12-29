@@ -10,7 +10,6 @@ entraIdProvider:
   enabled: true
   providerPackage: xpkg.upbound.io/upbound/provider-azuread:v2.2.1
   auth:
-    method: oidc
     tenantID: c6ba6fd6-0fdd-4458-ad98-0c292dd79188
     # The Crossplane app (azure/entraid-apps.tf)
     clientID: 016a3536-41db-488e-b39d-25fd7f059c99

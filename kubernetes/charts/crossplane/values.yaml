@@ -13,13 +13,9 @@ entraIdProvider:
   enabled: false
   providerPackage: <upsert-in-env-values-file>
   activatedResources: []
-  # auth.method controls how the provider authenticates to Entra ID.
-  # "secret" = client secret from OpenBao through an ExternalSecret
-  # "oidc"   = the provider's ServiceAccount token, trusted by a federated identity credential on the app.
-  #            Needs a public ServiceAccount issuer (see local/kind/publish-oidc.sh).
+  # The provider signs in with its ServiceAccount token, trusted by a federated identity credential on the app.
+  # Needs a public ServiceAccount issuer (see local/kind/publish-oidc.sh).
   auth:
-    method: <upsert-in-env-values-file> # secret | oidc
-    # Required when method=oidc.
     tenantID: <upsert-in-env-values-file>
     clientID: <upsert-in-env-values-file>
 
