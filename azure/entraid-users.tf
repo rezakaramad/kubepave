@@ -15,10 +15,10 @@ resource "azuread_user" "reza" {
   force_password_change = true
 }
 
-resource "azuread_group_member" "reza_platform_admin" {
-  group_object_id  = azuread_group.platform_admins.object_id
-  member_object_id = azuread_user.reza.object_id
-}
+# resource "azuread_group_member" "reza_platform_admin" {
+#   group_object_id  = azuread_group.platform_admins.object_id
+#   member_object_id = azuread_user.reza.object_id
+# }
 
 # ---------------------------------------------------------------
 # External / personal identity (r.karamad@gmail.com)

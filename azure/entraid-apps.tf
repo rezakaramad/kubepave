@@ -291,6 +291,12 @@ resource "azuread_application" "crossplane" {
       id   = "06b708a9-e830-4db3-a914-8e69da51d44f"
       type = "Role"
     }
+
+    # DelegatedPermissionGrant.ReadWrite.All role, for the sign-in consent of the apps Crossplane creates
+    resource_access {
+      id   = "8e8e4742-1d95-4f68-9d56-6ee75648c72a"
+      type = "Role"
+    }
   }
 }
 
@@ -334,6 +340,13 @@ resource "azuread_app_role_assignment" "crossplane_approles" {
   principal_object_id = azuread_service_principal.crossplane.object_id
   resource_object_id  = data.azuread_service_principal.msgraph.object_id
   app_role_id         = "06b708a9-e830-4db3-a914-8e69da51d44f"
+}
+
+# DelegatedPermissionGrant.ReadWrite.All
+resource "azuread_app_role_assignment" "crossplane_delegated_grants" {
+  principal_object_id = azuread_service_principal.crossplane.object_id
+  resource_object_id  = data.azuread_service_principal.msgraph.object_id
+  app_role_id         = "8e8e4742-1d95-4f68-9d56-6ee75648c72a"
 }
 
 # Crossplane outputs
