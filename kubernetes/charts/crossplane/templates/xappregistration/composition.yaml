@@ -22,6 +22,10 @@ spec:
         # The ObjectID of the Microsoft Graph service principal in the Entra ID tenant.
         msGraphObjectID: 3784434e-4974-42d3-adb0-a572f1829630
 
+        # The ObjectID of Crossplane's service principal. It must own the apps it creates, since it only
+        # holds Application.ReadWrite.OwnedBy.
+        crossplaneServicePrincipalID: cc92307f-d17f-41bb-b98f-c65b0cdc6000
+
         # The provider config all resources should reference.
         providerConfigRef:
           name: azuread

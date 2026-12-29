@@ -34,4 +34,4 @@ compositeResources:
 
   xAppRegistration:
     enabled: true
-    packageTag: v0.1.0
+    packageTag: v0.2.0
