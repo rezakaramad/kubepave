@@ -29,10 +29,12 @@ spec:
                   properties:
                     description:
                       description: Description describes what the role allows.
+                      maxLength: 250
                       minLength: 1
                       type: string
                     displayName:
                       description: DisplayName is the role's name in Entra ID.
+                      maxLength: 120
                       minLength: 1
                       type: string
                     value:
@@ -47,18 +49,22 @@ spec:
                   - displayName
                   - value
                   type: object
+                maxItems: 20
                 type: array
                 x-kubernetes-list-map-keys:
                 - value
                 x-kubernetes-list-type: map
               displayName:
                 description: DisplayName is the app registration's name in Entra ID.
+                maxLength: 120
                 minLength: 1
                 type: string
               redirectURIs:
                 description: RedirectURIs are the web redirect URIs of the app registration.
                 items:
+                  maxLength: 256
                   type: string
+                maxItems: 20
                 minItems: 1
                 type: array
               roleAssignments:
@@ -72,16 +78,19 @@ spec:
                     groupObjectID:
                       description: GroupObjectID is the object ID of the Entra ID
                         group that gets the role.
+                      maxLength: 36
                       minLength: 1
                       type: string
                     role:
                       description: Role is the value of the app role to assign.
+                      maxLength: 20
                       minLength: 1
                       type: string
                   required:
                   - groupObjectID
                   - role
                   type: object
+                maxItems: 50
                 type: array
               writeConnectionSecretToRef:
                 description: |-
