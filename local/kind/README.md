@@ -69,8 +69,8 @@ Run from `systems/local/kind/`. Each step is idempotent.
    `status` shows state.
    - **After a new signing key** (first run, or after deleting `kind-configs/.crt/<cluster>/`
      to rotate), run `./publish-oidc.sh <gh-pages checkout>` and push `gh-pages`. Entra ID reads
-     the keys from there to trust the clusters' tokens (see "ServiceAccount issuers" in
-     [ARCHITECTURE.md](ARCHITECTURE.md)).
+     the keys from there to trust the clusters' tokens (see
+     [WorkloadIdentityFederation.md](WorkloadIdentityFederation.md)).
 2. **`setup-cilium.sh install`** — installs Cilium (CNI + L2 load-balancer) and
    configures a `CiliumLoadBalancerIPPool` + `CiliumL2AnnouncementPolicy` per
    cluster, carved from the upper end of the kind Docker bridge CIDR.

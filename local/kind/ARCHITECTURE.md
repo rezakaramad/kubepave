@@ -206,6 +206,7 @@ reads `<issuer>/.well-known/openid-configuration` and the keys from the internet
 the clusters. `publish-oidc.sh` writes both files from each cluster's `sa.pub` into the `gh-pages` branch of
 kubepave, which GitHub Pages serves. A ruleset lets only the repository admin push to `gh-pages` and blocks
 force pushes and deletion: whoever can change those keys can impersonate the clusters to Entra ID.
+The full setup and how to operate it is in [WorkloadIdentityFederation.md](WorkloadIdentityFederation.md).
 `api-audiences` is set to the kubeadm default (`https://kubernetes.default.svc.cluster.local`) on both clusters,
 so OpenBao and ESO audiences do not change.
 
