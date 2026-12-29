@@ -6,7 +6,8 @@ version: 0.0.1
 # Crossplane
 #     - GitHub DEPLOY Repository/RespositoryFile + SUPPORT.md
 #     - Vault path at `kv-<ENV>/data/<TenantName>`
-#     - XTenantSSO --> Entra ID resources (Group + AppRole + RoleAssignment) for Argo CD and Vault
+#     - XTenantSSO --> Entra ID resources (Group + AppRole + RoleAssignment) for Argo CD, Vault and the tenant's own apps
+#     - XAppRegistration --> the tenant's own Grafana app in Entra ID, with its client credentials
 
 # Argo CD
 #     - ApplicationSet --> To deploy everything tenants put in `platform-deploy-*` Repositories

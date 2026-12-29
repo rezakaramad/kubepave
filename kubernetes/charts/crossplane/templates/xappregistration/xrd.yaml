@@ -1,0 +1,133 @@
+{{- if .Values.compositeResources.xAppRegistration.enabled }}
+
+apiVersion: apiextensions.crossplane.io/v2
+kind: CompositeResourceDefinition
+metadata:
+  name: xappregistrations.idp.rezakara.demo
+  annotations:
+    argocd.argoproj.io/sync-wave: "3"
+spec:
+  group: idp.rezakara.demo
+  names:
+    kind: XAppRegistration
+    plural: xappregistrations
+  scope: Namespaced
+  versions:
+  - name: v1beta1
+    referenceable: true
+    schema:
+      openAPIV3Schema:
+        properties:
+          spec:
+            properties:
+              appRoles:
+                description: |-
+                  AppRoles are the roles the app defines. Users get one through RoleAssignments and
+                  receive its value in the token's roles claim.
+                items:
+                  description: AppRole is a role the app defines.
+                  properties:
+                    description:
+                      description: Description describes what the role allows.
+                      minLength: 1
+                      type: string
+                    displayName:
+                      description: DisplayName is the role's name in Entra ID.
+                      minLength: 1
+                      type: string
+                    value:
+                      description: Value is the role's value in the token's roles
+                        claim, such as admin.
+                      maxLength: 20
+                      minLength: 1
+                      pattern: ^[A-Za-z][A-Za-z0-9-]*$
+                      type: string
+                  required:
+                  - description
+                  - displayName
+                  - value
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - value
+                x-kubernetes-list-type: map
+              displayName:
+                description: DisplayName is the app registration's name in Entra ID.
+                minLength: 1
+                type: string
+              redirectURIs:
+                description: RedirectURIs are the web redirect URIs of the app registration.
+                items:
+                  type: string
+                minItems: 1
+                type: array
+              roleAssignments:
+                description: |-
+                  RoleAssignments give an app role to an Entra ID group. Only members of an assigned
+                  group can sign in to the app.
+                items:
+                  description: RoleAssignment gives one of the app's roles to an Entra
+                    ID group.
+                  properties:
+                    groupObjectID:
+                      description: GroupObjectID is the object ID of the Entra ID
+                        group that gets the role.
+                      minLength: 1
+                      type: string
+                    role:
+                      description: Role is the value of the app role to assign.
+                      minLength: 1
+                      type: string
+                  required:
+                  - groupObjectID
+                  - role
+                  type: object
+                type: array
+              writeConnectionSecretToRef:
+                description: |-
+                  WriteConnectionSecretToRef names the Secret the client secret is written to, under the
+                  key attribute.value. The client ID is written to <name>-client-id, under the key client-id.
+                  Defaults to client-secret-<XR name> and client-id-<XR name>.
+                properties:
+                  name:
+                    description: Name is the name of the Secret.
+                    maxLength: 53
+                    minLength: 1
+                    type: string
+                required:
+                - name
+                type: object
+            required:
+            - displayName
+            - redirectURIs
+            type: object
+            x-kubernetes-validations:
+            - message: every roleAssignments[].role must be the value of one of appRoles
+              rule: '!has(self.roleAssignments) || self.roleAssignments.all(a, has(self.appRoles)
+                && self.appRoles.exists(r, r.value == a.role))'
+          status:
+            properties:
+              applicationObjectID:
+                description: ApplicationObjectID is the object ID of the app registration.
+                type: string
+              clientID:
+                description: ClientID is the app registration's client (application)
+                  ID.
+                type: string
+              servicePrincipalObjectID:
+                description: ServicePrincipalObjectID is the object ID of the app's
+                  enterprise application.
+                type: string
+            type: object
+        required:
+        - spec
+        type: object
+        x-kubernetes-validations:
+        - message: metadata.name must be 3-30 chars, a valid RFC 1035 DNS label (lowercase
+            letters, digits, hyphens; start with a letter and end alphanumeric)
+          rule: self.metadata.name.size() >= 3 && self.metadata.name.size() <= 30
+            && self.metadata.name.matches('^[a-z][a-z0-9-]*[a-z0-9]$')
+    served: true
+
+---
+{{- end }}

@@ -19,6 +19,53 @@ spec:
       openAPIV3Schema:
         properties:
           spec:
+            properties:
+              dynamicEntraApps:
+                description: |-
+                  DynamicEntraApps lists the tenant's own Entra apps, each created by an XAppRegistration.
+                  A Group, an AppRole and a RoleAssignment are created for each one, like for the apps in the function input.
+                items:
+                  description: DynamicEntraApp identifies one of the tenant's own
+                    Entra apps.
+                  properties:
+                    displayName:
+                      description: |-
+                        DisplayName is the application's name in group names, role descriptions and
+                        condition types, such as Grafana.
+                      pattern: ^[A-Za-z][A-Za-z0-9]*$
+                      type: string
+                    name:
+                      description: Name is a short identifier used in resource names,
+                        such as grafana.
+                      maxLength: 20
+                      minLength: 1
+                      pattern: ^[a-z][a-z0-9-]*[a-z0-9]$
+                      type: string
+                    xAppRegistrationRef:
+                      description: XAppRegistrationRef references the XAppRegistration
+                        whose status holds the app's object IDs.
+                      properties:
+                        name:
+                          description: Name is the name of the XAppRegistration.
+                          minLength: 1
+                          type: string
+                        namespace:
+                          description: Namespace is the namespace of the XAppRegistration.
+                          minLength: 1
+                          type: string
+                      required:
+                      - name
+                      - namespace
+                      type: object
+                  required:
+                  - displayName
+                  - name
+                  - xAppRegistrationRef
+                  type: object
+                type: array
+                x-kubernetes-list-map-keys:
+                - name
+                x-kubernetes-list-type: map
             type: object
           status:
             type: object

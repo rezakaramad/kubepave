@@ -28,11 +28,13 @@ vault:
 
 grafana:
   # A dedicated Grafana for the tenant, with datasources that send only the tenant's ID.
-  # Needs the tenant's app role on the Grafana Entra app and its callback URL registered there.
+  # Its Entra app comes from an XAppRegistration; the XTenantSSO adds the tenant's group and role on it.
   enabled: false
   namespace: observability
   # Served at <tenant>.<hostSuffix> through the grafana-traefik gateway (wildcard certificate for *.<hostSuffix>).
   hostSuffix: grafana.mgmt.rezakara.demo
+  # Entra ID directory (tenant) ID that Grafana signs users in against.
+  entraTenantId: c6ba6fd6-0fdd-4458-ad98-0c292dd79188
 
 harbor:
   enabled: false

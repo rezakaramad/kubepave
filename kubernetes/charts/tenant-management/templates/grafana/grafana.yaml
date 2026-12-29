@@ -4,46 +4,6 @@
 # One Grafana per tenant. The Grafana operator cannot manage organizations, so tenants are
 # separated by instance (see kubernetes/charts/lgtm-grafana/DESIGN.md, "Why one Grafana per tenant").
 ---
-# Entra ID app registration, the same one the shared Grafana uses, rendered into the env vars its azuread login reads.
-apiVersion: external-secrets.io/v1
-kind: ExternalSecret
-metadata:
-  name: {{ $name }}-oidc
-  namespace: {{ .Values.grafana.namespace }}
-  labels:
-    platform.rezakara.demo/tenant: {{ $tenant.name | lower | quote }}
-  annotations:
-    argocd.argoproj.io/sync-wave: "-10"
-    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
-spec:
-  refreshInterval: 20m
-  secretStoreRef:
-    name: openbao-local
-    kind: SecretStore
-  target:
-    name: {{ $name }}-oidc
-    creationPolicy: Owner
-    template:
-      data:
-        GF_AUTH_AZUREAD_CLIENT_ID: "{{`{{ .client_id }}`}}"
-        GF_AUTH_AZUREAD_CLIENT_SECRET: "{{`{{ .client_secret }}`}}"
-        GF_AUTH_AZUREAD_AUTH_URL: "https://login.microsoftonline.com/{{`{{ .tenant_id }}`}}/oauth2/v2.0/authorize"
-        GF_AUTH_AZUREAD_TOKEN_URL: "https://login.microsoftonline.com/{{`{{ .tenant_id }}`}}/oauth2/v2.0/token"
-        GF_AUTH_AZUREAD_ALLOWED_ORGANIZATIONS: "{{`{{ .tenant_id }}`}}"
-  data:
-    - secretKey: client_id
-      remoteRef:
-        key: grafana/azure/app
-        property: client_id
-    - secretKey: client_secret
-      remoteRef:
-        key: grafana/azure/app
-        property: client_secret
-    - secretKey: tenant_id
-      remoteRef:
-        key: grafana/azure/app
-        property: tenant_id
----
 apiVersion: grafana.integreatly.org/v1beta1
 kind: Grafana
 metadata:
@@ -66,6 +26,9 @@ spec:
     auth.azuread:
       enabled: "true"
       name: Microsoft
+      auth_url: https://login.microsoftonline.com/{{ .Values.grafana.entraTenantId }}/oauth2/v2.0/authorize
+      token_url: https://login.microsoftonline.com/{{ .Values.grafana.entraTenantId }}/oauth2/v2.0/token
+      allowed_organizations: {{ .Values.grafana.entraTenantId | quote }}
       allow_sign_up: "true"
       scopes: openid email profile
       use_pkce: "true"
@@ -103,10 +66,18 @@ spec:
                   memory: 96Mi
                 limits:
                   memory: 384Mi
-              envFrom:
-                - secretRef:
-                    name: {{ $name }}-oidc
               env:
+                # The tenant's own Entra app; the XAppRegistration writes both Secrets.
+                - name: GF_AUTH_AZUREAD_CLIENT_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: client-id-grafana-{{ $tenant.name | lower }}
+                      key: client-id
+                - name: GF_AUTH_AZUREAD_CLIENT_SECRET
+                  valueFrom:
+                    secretKeyRef:
+                      name: client-secret-grafana-{{ $tenant.name | lower }}
+                      key: attribute.value
                 - name: GF_SECURITY_ADMIN_USER
                   valueFrom:
                     secretKeyRef:

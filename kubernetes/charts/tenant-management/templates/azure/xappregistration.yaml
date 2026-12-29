@@ -1,0 +1,15 @@
+{{- if .Values.grafana.enabled }}
+{{- $tenant := .Values.tenant.name | lower }}
+
+# The tenant's own Grafana app registration in Entra ID. In the Grafana namespace, so the client ID and secret land next to it.
+# The tenant's group, role and role assignment on it come from the XTenantSSO.
+apiVersion: idp.rezakara.demo/v1beta1
+kind: XAppRegistration
+metadata:
+  name: grafana-{{ $tenant }}
+  namespace: {{ .Values.grafana.namespace }}
+spec:
+  displayName: {{ printf "Grafana (%s)" $tenant | quote }}
+  redirectURIs:
+    - https://{{ $tenant }}.{{ .Values.grafana.hostSuffix }}/login/azuread
+{{- end }}

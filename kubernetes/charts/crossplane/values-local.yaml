@@ -45,6 +45,11 @@ compositeResources:
     package: ghcr.io/rezakaramad/function-xtenantsso
     packageTag: <upsert-in-env-values-file>
 
+  xAppRegistration:
+    enabled: false
+    package: ghcr.io/rezakaramad/function-xappregistration
+    packageTag: <upsert-in-env-values-file>
+
   xWebApp:
     enabled: false
     package: ghcr.io/rezakaramad/function-xwebapp

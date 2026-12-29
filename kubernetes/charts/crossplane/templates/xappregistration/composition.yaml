@@ -1,0 +1,31 @@
+{{- if .Values.compositeResources.xAppRegistration.enabled }}
+
+apiVersion: apiextensions.crossplane.io/v1
+kind: Composition
+metadata:
+  name: xappregistration
+  annotations:
+    argocd.argoproj.io/sync-wave: "4"
+spec:
+  compositeTypeRef:
+    apiVersion: idp.rezakara.demo/v1beta1
+    kind: XAppRegistration
+  mode: Pipeline
+  pipeline:
+    - step: run-the-template
+      functionRef:
+        name: xappregistration
+      input:
+        apiVersion: defaults.fn.crossplane.io/v1beta1
+        kind: Input
+
+        # The ObjectID of the Microsoft Graph service principal in the Entra ID tenant.
+        msGraphObjectID: 3784434e-4974-42d3-adb0-a572f1829630
+
+        # The provider config all resources should reference.
+        providerConfigRef:
+          name: azuread
+          kind: ClusterProviderConfig
+
+---
+{{- end }}

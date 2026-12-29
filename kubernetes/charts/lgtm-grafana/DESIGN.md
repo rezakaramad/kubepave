@@ -316,15 +316,16 @@ The request for `GrafanaOrganization`, `GrafanaUser` and `GrafanaOrganizationMem
 
 We chose one instance per tenant because it stays fully declarative and isolates tenants more strongly than orgs. Orgs would also be hard to undo: deleting one failed on Grafana 13.1.3 ("failed to delete dashboards for org"), which we hit while testing.
 
-Costs: one pod, one route and one Entra redirect URI per tenant.
+Costs: one pod, one route and one Entra app registration per tenant.
 
 **How it is built**
-- The `tenant-management` chart creates, per tenant and only when `grafana.enabled` is true: a `Grafana`, three datasources that send only that tenant's ID, an ExternalSecret for the Entra client and an HTTPRoute. The instance runs in `observability` and is served at `<tenant>.grafana.mgmt.rezakara.demo`.
+- The `tenant-management` chart creates, per tenant and only when `grafana.enabled` is true: a `Grafana`, three datasources that send only that tenant's ID, an `XAppRegistration` and an HTTPRoute. The instance runs in `observability` and is served at `<tenant>.grafana.mgmt.rezakara.demo`.
+- The `XAppRegistration` (function `xappregistration` in crosskit) gives each tenant its own Entra app registration, so each app owns its tenant's redirect URI and onboarding needs no OpenTofu run. It writes the client ID and client secret to Secrets in `observability` that Grafana reads, and reports the app's IDs in its status. The tenant's `XTenantSSO` lists it under `spec.dynamicEntraApps`, so `xtenantsso` creates the tenant's group, app role and role assignment on it, as it does for Argo CD and Vault.
 - A dedicated Traefik gateway, `grafana-traefik` in `platform-system`, serves `*.grafana.mgmt.rezakara.demo` with its own wildcard certificate and accepts routes only from `observability`. The default wildcard certificate covers only one label, so it cannot serve that name. The shared platform Grafana uses it too, at `platform.grafana.mgmt.rezakara.demo`.
 - Pods carry the label `platform.rezakara.demo/component: grafana`, which the Mimir, Loki and Tempo NetworkPolicies allow.
 - Login needs the tenant name in the `roles` claim (`role_attribute_strict`), and users get at most Editor, which cannot change datasources.
 
 **Before turning it on for a tenant** (`grafana.enabled` is off by default and not set in the `xtenantargo` composition yet)
-- Entra: an app role with `value = <tenant name>` on the Grafana app, assigned to the tenant's group. `xtenantsso` creates this role only on the Vault app today.
-- Entra: the callback URL `https://<tenant>.grafana.mgmt.rezakara.demo/login/azuread` as a redirect URI. The Grafana app's list lives in `azure/entraid-apps.tf` and is not set to ignore changes, so a manual edit would be reverted by the next apply.
+- Release `function-xappregistration` and `function-xtenantsso` v0.3.0, and enable `compositeResources.xAppRegistration` in the crossplane chart.
+- Add the tenant's users to its `ACL.PLT.Grafana.Tenant.<Name>` group.
 

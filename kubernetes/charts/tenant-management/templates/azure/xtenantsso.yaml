@@ -4,4 +4,13 @@ apiVersion: idp.rezakara.demo/v1beta1
 kind: XTenantSSO
 metadata:
   name: {{ $tenant.name }}
-spec: {}
+spec:
+  {{- if .Values.grafana.enabled }}
+  dynamicEntraApps:
+    - name: grafana
+      displayName: Grafana
+      xAppRegistrationRef:
+        name: grafana-{{ $tenant.name | lower }}
+        namespace: {{ .Values.grafana.namespace }}
+  {{- else }} {}
+  {{- end }}
