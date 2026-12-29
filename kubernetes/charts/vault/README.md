@@ -7,9 +7,10 @@ engine). JWT auth backends and roles are configured afterwards by
 ## Auth
 
 One JWT auth backend per cluster, mounted at `jwt-<cluster>` (e.g. `jwt-management`,
-`jwt-development`). Each backend is configured to trust that cluster's API server as
-an OIDC identity provider; Vault fetches the public signing keys (JWKS) directly
-from the issuer URL (`https://api.<env>.k8s.rezakara.demo:6443/openid/v1/jwks`) at setup time.
+`jwt-development`). Each backend is configured to trust that cluster as an OIDC identity
+provider: it pins the cluster's public issuer (`https://rezakaramad.github.io/kubepave/<cluster>`)
+and fetches the public signing keys (JWKS) from the cluster's API server
+(`https://api.<env>.k8s.rezakara.demo:6443/openid/v1/jwks`).
 
 ### How a development authenticates
 
@@ -22,7 +23,7 @@ from the issuer URL (`https://api.<env>.k8s.rezakara.demo:6443/openid/v1/jwks`) 
 
 3. **Verification** — Vault validates the JWT cryptographically using the cached
    public keys, then checks three claims against the role definition:
-   - `iss` — must equal `bound_issuer` (the cluster's API server name, e.g. `https://api.mgmt.k8s.rezakara.demo:6443`)
+   - `iss` — must equal `bound_issuer` (the cluster's public issuer, e.g. `https://rezakaramad.github.io/kubepave/management`)
    - `aud` — must equal `bound_audiences` (`https://kubernetes.default.svc.cluster.local`, the default `api-audiences`)
    - `sub` — must equal `bound_subject` (e.g. `system:serviceaccount:platform-system:external-secrets`)
 

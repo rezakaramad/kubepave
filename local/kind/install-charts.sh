@@ -315,12 +315,15 @@ install_argocd() {
     -f "$CHARTS_DIR/argocd/values.yaml" \
     -f "$CHARTS_DIR/argocd/values-local.yaml"
 
-  # Copy 'root-ca' into argocd namespace immediately after the namespace is created
-  # so the 'openbao-local' SecretStore finds it on its first reconcile and becomes Ready.
-  log "Copying root-ca secret into $ARGOCD_NAMESPACE..."
-  kubectl --context "$context" \
-    get secret root-ca -n "$PLATFORM_NAMESPACE" -o json \
-    | jq 'del(.metadata.resourceVersion,.metadata.uid,.metadata.creationTimestamp,.metadata.ownerReferences,.metadata.annotations,.metadata.managedFields) | .metadata.namespace = "'"$ARGOCD_NAMESPACE"'"' \
+  # Seed 'root-ca' into the argocd namespace right after it is created, so the 'openbao-local' SecretStore
+  # finds it on its first reconcile. Only ca.crt, as an Opaque Secret like the ClusterExternalSecret in the
+  # external-secrets chart writes, which takes it over later; the CA key stays in platform-system.
+  log "Seeding root-ca (ca.crt only) into $ARGOCD_NAMESPACE..."
+  kubectl --context "$context" -n "$ARGOCD_NAMESPACE" \
+    create secret generic root-ca \
+    --from-literal=ca.crt="$(kubectl --context "$context" -n "$PLATFORM_NAMESPACE" \
+      get secret root-ca -o jsonpath='{.data.ca\.crt}' | base64 -d)" \
+    --dry-run=client -o yaml \
     | kubectl --context "$context" apply -f -
 
   # Wait for argocd-server so its CRDs (AppProject, Application) are registered,

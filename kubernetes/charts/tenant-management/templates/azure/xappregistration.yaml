@@ -8,6 +8,9 @@ kind: XAppRegistration
 metadata:
   name: grafana-{{ $tenant }}
   namespace: {{ .Values.grafana.namespace }}
+  labels:
+    # setup-tenants.sh destroy waits for the Entra ID apps of the tenants it deletes by this label.
+    platform.rezakara.demo/tenant: {{ $tenant | quote }}
 spec:
   displayName: {{ printf "Grafana (%s)" $tenant | quote }}
   redirectURIs:
