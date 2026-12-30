@@ -1,9 +1,9 @@
-{{- if and .Values.vaultProvider.enabled .Values.vaultProvider.platformRoles }}
+{{- if and .Values.openbaoProvider.enabled .Values.openbaoProvider.platformRoles }}
 # Platform ESO access, one ACL Policy + one JWT role per component, managed by
 # provider-vault instead of the bootstrap scripts. Only the roles needed to reach
 # provider-vault itself (shared, argocd, provider-vault) stay in setup-openbao.sh.
 # The matching grants must exist in openbao-admin-policy (openbao chart).
-{{- range .Values.vaultProvider.platformRoles }}
+{{- range .Values.openbaoProvider.platformRoles }}
 ---
 apiVersion: vault.vault.m.upbound.io/v1alpha1
 kind: Policy
@@ -16,7 +16,7 @@ metadata:
 spec:
   providerConfigRef:
     kind: ClusterProviderConfig
-    name: vault
+    name: openbao
   managementPolicies: ["Create", "Observe", "Update", "Delete"]
   forProvider:
     name: {{ printf "%s-policy" .name | quote }}
@@ -34,10 +34,10 @@ metadata:
 spec:
   providerConfigRef:
     kind: ClusterProviderConfig
-    name: vault
+    name: openbao
   managementPolicies: ["Create", "Observe", "Update", "Delete"]
   forProvider:
-    backend: {{ $.Values.vaultProvider.platformJwtBackend | quote }}
+    backend: {{ $.Values.openbaoProvider.platformJwtBackend | quote }}
     roleName: {{ .name | quote }}
     roleType: jwt
     boundAudiences:

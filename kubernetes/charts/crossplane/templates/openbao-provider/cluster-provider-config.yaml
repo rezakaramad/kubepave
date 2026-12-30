@@ -1,4 +1,4 @@
-{{- if .Values.vaultProvider.enabled }}
+{{- if .Values.openbaoProvider.enabled }}
 
 # We create a cluster-scoped ProviderConfig because there is no point in creating a namespaced one 
 # A namespaced ProviderConfig would only improve security if each namespace held differently-scoped credentials.
@@ -48,12 +48,12 @@
 apiVersion: vault.m.upbound.io/v1beta1
 kind: ClusterProviderConfig
 metadata:
-  name: vault
+  name: openbao
   annotations:
     argocd.argoproj.io/sync-wave: "5"
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
-  address: {{ .Values.vaultProvider.address | quote }}
+  address: {{ .Values.openbaoProvider.address | quote }}
   skip_child_token: true
   credentials:
     source: Filesystem

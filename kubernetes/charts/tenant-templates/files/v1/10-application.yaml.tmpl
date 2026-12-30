@@ -21,11 +21,11 @@ spec:
       parameters:
         - {name: tenant.name, value: [[ $tenant | quote ]]}
         - {name: tenant.tenantShortName, value: [[ $short | quote ]]}
-        - {name: vault.enabled, value: "true"}
+        - {name: openbao.enabled, value: "true"}
         - {name: grafana.enabled, value: [[ $grafana | quote ]]}
         [[- if $oidcAccessor ]]
-        - {name: vault.oidc.enabled, value: "true"}
-        - {name: vault.oidc.mountAccessor, value: [[ $oidcAccessor | quote ]]}
+        - {name: openbao.oidc.enabled, value: "true"}
+        - {name: openbao.oidc.mountAccessor, value: [[ $oidcAccessor | quote ]]}
         [[- end ]]
   destination:
     name: in-cluster

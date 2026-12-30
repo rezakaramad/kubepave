@@ -6,7 +6,7 @@ keycloakProvider:
   enabled: true
   providerPackage: xpkg.upbound.io/crossplane-contrib/provider-keycloak:v2.7.2
 
-vaultProvider:
+openbaoProvider:
   enabled: true
   providerPackage: xpkg.upbound.io/upbound/provider-vault:v4.0.0
   agentImage: quay.io/openbao/openbao:2.6.1

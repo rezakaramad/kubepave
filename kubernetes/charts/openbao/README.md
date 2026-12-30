@@ -65,7 +65,7 @@ Platform-component secrets live under the root `kv` mount.
 | `keycloak-policy` * | `kv/data/keycloak/*` | read, create, update, patch |
 | `observability-policy` * | `kv/data/seaweedfs/*`, `kv/data/grafana/*` | read |
 
-\* Managed by Crossplane provider-vault (`vaultProvider.platformRoles` in the
+\* Managed by Crossplane provider-vault (`openbaoProvider.platformRoles` in the
 crossplane chart), not by the postStart hook.
 
 Tenants share one identity-templated `tenant-policy` that resolves to

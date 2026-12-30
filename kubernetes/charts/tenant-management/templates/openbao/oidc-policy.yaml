@@ -1,4 +1,4 @@
-{{- if and .Values.vault.enabled .Values.vault.oidc.enabled }}
+{{- if and .Values.openbao.enabled .Values.openbao.oidc.enabled }}
 {{- $tenant := .Values.tenant }}
 
 # Per-tenant OpenBao ACL Policy for HUMAN tenant operators logging in via Entra ID OIDC
@@ -23,7 +23,7 @@ metadata:
 spec:
   providerConfigRef:
     kind: ClusterProviderConfig
-    name: {{ .Values.vault.providerConfigName | quote }}
+    name: {{ .Values.openbao.providerConfigName | quote }}
 
   managementPolicies: ["Create", "Observe", "Update", "Delete"]
 
@@ -33,13 +33,13 @@ spec:
       # List the mount root ONE level so the UI can render the engine. Exact
       # path, no wildcard: reveals top-level tenant names only, never the
       # contents of another tenant's folder.
-      path "{{ .Values.vault.kvMount }}/metadata" {
+      path "{{ .Values.openbao.kvMount }}/metadata" {
         capabilities = ["list"]
       }
-      path "{{ .Values.vault.kvMount }}/data/{{ $tenant.name | lower }}/*" {
+      path "{{ .Values.openbao.kvMount }}/data/{{ $tenant.name | lower }}/*" {
         capabilities = ["read", "list", "create", "update", "delete"]
       }
-      path "{{ .Values.vault.kvMount }}/metadata/{{ $tenant.name | lower }}/*" {
+      path "{{ .Values.openbao.kvMount }}/metadata/{{ $tenant.name | lower }}/*" {
         capabilities = ["read", "list", "delete"]
       }
 {{- end }}

@@ -18,7 +18,7 @@ set -euo pipefail
 #     jwt-management / jwt-development — bootstrap roles only (shared, platform-system,
 #         crossplane, argocd, provider-vault). keycloak/backstage/observability
 #         roles + policies and the `tenant` role + tenant-policy are managed by
-#         Crossplane provider-vault (crossplane chart, vaultProvider).
+#         Crossplane provider-vault (crossplane chart, openbaoProvider).
 #     jwt-development-tenants — validates development-cluster tenant ServiceAccount
 #         tokens. Only the backend + JWKS config live here.
 #     oidc — central human-operator method (Entra ID).
@@ -228,7 +228,7 @@ configure_provider_admin_auth() {
 # A single backend (jwt-development-tenants) validates tenant ServiceAccount
 # tokens minted on the development cluster. The shared `tenant` role and the
 # identity-templated tenant-policy are managed by Crossplane provider-vault
-# (crossplane chart, vaultProvider.tenantAccessor); only the backend + JWKS
+# (crossplane chart, openbaoProvider.tenantAccessor); only the backend + JWKS
 # config live here because they need cluster API access.
 # -----------------------------------------------------------------------------
 configure_tenant_jwt() {
@@ -270,7 +270,7 @@ configure_tenant_jwt() {
     "$CHARTS_DIR/crossplane/values-local-management.yaml")
 
   if [ "$configured" != "$accessor" ]; then
-    warn "vaultProvider.tenantAccessor in crossplane/values-local-management.yaml is '${configured}' but ${auth_path} has '${accessor}'."
+    warn "openbaoProvider.tenantAccessor in crossplane/values-local-management.yaml is '${configured}' but ${auth_path} has '${accessor}'."
     warn "Update it and commit, or tenants cannot read their secrets."
   fi
 
@@ -467,7 +467,7 @@ save_oidc_accessor() {
 
 
 # Persist the tenant JWT mount accessor so it can be copied into the crossplane
-# values (vaultProvider.tenantAccessor) after each bootstrap.
+# values (openbaoProvider.tenantAccessor) after each bootstrap.
 save_tenant_accessor() {
   # Function arguments:
   #   $1: tenant JWT mount accessor

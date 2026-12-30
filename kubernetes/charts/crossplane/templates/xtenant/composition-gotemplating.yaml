@@ -41,7 +41,7 @@ spec:
                   - development
                   - test
                   - production
-                oidcAccessor: {{ .Values.vaultProvider.oidcAccessor | default "" | quote }}
+                oidcAccessor: {{ .Values.openbaoProvider.oidcAccessor | default "" | quote }}
     - step: load-template
       functionRef:
         name: function-environment-configs

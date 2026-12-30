@@ -19,7 +19,7 @@ entraIdProvider:
     tenantID: <upsert-in-env-values-file>
     clientID: <upsert-in-env-values-file>
 
-vaultProvider:
+openbaoProvider:
   enabled: false
   providerPackage: <upsert-in-env-values-file>
   # OpenBao Agent sidecar image (used by the DeploymentRuntimeConfig to obtain a

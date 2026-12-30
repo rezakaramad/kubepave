@@ -194,7 +194,7 @@ openbao:
         }
 
         # Platform ESO policies + JWT roles for keycloak/backstage/observability are
-        # managed by provider-vault (crossplane chart, vaultProvider.platformRoles).
+        # managed by provider-vault (crossplane chart, openbaoProvider.platformRoles).
         # Grants are per exact name so provider-vault cannot rewrite the bootstrap
         # policies/roles (shared, argocd, provider-vault) it depends on.
         path "sys/policies/acl/keycloak-policy" {
