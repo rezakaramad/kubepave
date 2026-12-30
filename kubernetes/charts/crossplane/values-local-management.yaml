@@ -86,10 +86,10 @@ compositeResources:
 
   xTenantSSO:
     enabled: true
-    packageTag: v0.3.2
+    packageTag: v0.3.0
 
   xAppRegistration:
     enabled: true
-    packageTag: v0.4.2
+    packageTag: v0.4.0
     # Published by local/kind/publish-oidc.sh; Entra ID trusts ServiceAccount tokens from it.
     clusterIssuerURL: https://rezakaramad.github.io/kubepave/management
