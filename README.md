@@ -177,13 +177,13 @@ values and re-apply:
 # The bootstrap saved the current accessor to .platform.env
 grep OPENBAO_OIDC_ACCESSOR .platform.env
 ```
-Paste that value into `vaultProvider.oidcAccessor` in
+Paste that value into `openbaoProvider.oidcAccessor` in
 [`kubernetes/charts/crossplane/values-local-management.yaml`](kubernetes/charts/crossplane/values-local-management.yaml),
 then sync the crossplane release so the tenant `GroupAlias` picks it up.
 
 The tenant JWT backend (`jwt-development-tenants`) has its own accessor that
 goes stale the same way. Copy `OPENBAO_TENANT_ACCESSOR` from `.platform.env`
-into `vaultProvider.tenantAccessor` in the same file, otherwise tenants cannot
+into `openbaoProvider.tenantAccessor` in the same file, otherwise tenants cannot
 read their secrets.
 
 > ⚠️ Required after every `task kind:up` (or any time OpenBao is recreated),

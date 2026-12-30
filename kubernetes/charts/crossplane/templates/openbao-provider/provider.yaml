@@ -1,4 +1,4 @@
-{{- if .Values.vaultProvider.enabled }}
+{{- if .Values.openbaoProvider.enabled }}
 
 # Sync waves: 0 Crossplane core, 1 runtime configs, 2 Providers and Functions, 3 XRDs and activation policies,
 # 4 Compositions, 5 ProviderConfigs. The Provider and XRD health checks in the argocd chart make each wave wait.
@@ -10,7 +10,7 @@ metadata:
     argocd.argoproj.io/sync-wave: "2"
     argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
 spec:
-  package: {{ .Values.vaultProvider.providerPackage }}
+  package: {{ .Values.openbaoProvider.providerPackage }}
   # Pin the provider pod to the stable provider-vault ServiceAccount (see
   # runtime-config.yaml) so OpenBao's Kubernetes auth role can bind to a known
   # subject instead of the auto-generated per-revision SA name.

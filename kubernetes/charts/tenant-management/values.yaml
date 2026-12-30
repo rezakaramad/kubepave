@@ -1,12 +1,12 @@
 configConnector:
   enabled: false
 
-vault:
+openbao:
   enabled: false
   # provider-vault ClusterProviderConfig name (defined in the crossplane chart).
   # The provider authenticates at the ROOT namespace with openbao-admin-policy
   # and writes the tenant's placeholder secret under its own path prefix.
-  providerConfigName: vault
+  providerConfigName: openbao
   # Shared per-cluster KV v2 mount (at the ROOT namespace) that holds every
   # development tenant's secrets. Each tenant owns the path prefix
   # <kvMount>/data/<tenant>/*. A placeholder secret is written under

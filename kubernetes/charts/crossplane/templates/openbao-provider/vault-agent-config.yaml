@@ -1,4 +1,4 @@
-{{- if .Values.vaultProvider.enabled }}
+{{- if .Values.openbaoProvider.enabled }}
 
 # auto_auth logs in to the jwt-management backend using the provider-vault
 # ServiceAccount token (projected with the OpenBao audience). A template renders
@@ -19,8 +19,8 @@ data:
     disable_mlock = true
 
     vault {
-      address = {{ .Values.vaultProvider.address | quote }}
-      {{- if hasPrefix "https://" .Values.vaultProvider.address }}
+      address = {{ .Values.openbaoProvider.address | quote }}
+      {{- if hasPrefix "https://" .Values.openbaoProvider.address }}
       ca_cert = "/etc/vault-tls/ca.crt"
       {{- end }}
     }

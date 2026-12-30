@@ -1,4 +1,4 @@
-{{- if .Values.vaultProvider.enabled }}
+{{- if .Values.openbaoProvider.enabled }}
 
 # A DeploymentRuntimeConfig is a Crossplane object that controls how the provider's controller pod is deployed.
 #
@@ -28,7 +28,7 @@ spec:
           serviceAccountName: provider-vault
           containers:
           - name: package-runtime
-            {{- if hasPrefix "https://" .Values.vaultProvider.address }}
+            {{- if hasPrefix "https://" .Values.openbaoProvider.address }}
             env:
             - name: VAULT_CACERT
               value: /etc/vault-tls/ca.crt
@@ -37,13 +37,13 @@ spec:
             - name: vault-token
               mountPath: /vault/secrets
               readOnly: true
-            {{- if hasPrefix "https://" .Values.vaultProvider.address }}
+            {{- if hasPrefix "https://" .Values.openbaoProvider.address }}
             - name: vault-tls
               mountPath: /etc/vault-tls
               readOnly: true
             {{- end }}
           - name: vault-agent
-            image: {{ .Values.vaultProvider.agentImage }}
+            image: {{ .Values.openbaoProvider.agentImage }}
             # Override the default entrypoint (docker-entrypoint.sh) which calls
             # `setcap cap_ipc_lock=+ep /usr/bin/bao` at startup. That requires CAP_SETFCAP,
             # which kind clusters don't grant, causing an immediate crash. Invoking
@@ -57,7 +57,7 @@ spec:
               capabilities:
                 add:
                 - IPC_LOCK
-            {{- if hasPrefix "https://" .Values.vaultProvider.address }}
+            {{- if hasPrefix "https://" .Values.openbaoProvider.address }}
             env:
             - name: VAULT_CACERT
               value: /etc/vault-tls/ca.crt
@@ -71,7 +71,7 @@ spec:
               readOnly: true
             - name: vault-token
               mountPath: /vault/secrets
-            {{- if hasPrefix "https://" .Values.vaultProvider.address }}
+            {{- if hasPrefix "https://" .Values.openbaoProvider.address }}
             - name: vault-tls
               mountPath: /etc/vault-tls
               readOnly: true
@@ -90,10 +90,10 @@ spec:
           - name: vault-token
             emptyDir:
               medium: Memory
-          {{- if hasPrefix "https://" .Values.vaultProvider.address }}
+          {{- if hasPrefix "https://" .Values.openbaoProvider.address }}
           - name: vault-tls
             secret:
-              secretName: {{ .Values.vaultProvider.caCertSecret }}
+              secretName: {{ .Values.openbaoProvider.caCertSecret }}
           {{- end }}
 
 {{- end }}

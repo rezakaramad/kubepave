@@ -43,7 +43,7 @@ spec:
                 parameters:
                   - {name: tenant.name, value: [[ $tenant | quote ]]}
                   - {name: tenant.tenantShortName, value: [[ $short | quote ]]}
-                  - {name: vault.enabled, value: "true"}
+                  - {name: openbao.enabled, value: "true"}
             destination:
               name: '{{ .name }}'
               namespace: [[ $tenant ]]

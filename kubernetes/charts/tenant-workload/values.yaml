@@ -16,12 +16,12 @@ issuerName: <upsert-in-env-values-file>
 configConnector:
   enabled: false
 
-vault:
+openbao:
   enabled: false
   # Shared per-cluster KV v2 mount (at the ROOT namespace) holding every
   # development tenant's secrets. The tenant SecretStore addresses this mount;
   # the token is path-scoped to <kvMount>/data/<tenant>/* by tenant-policy.
-  # Only relevant when vault.enabled.
+  # Only relevant when openbao.enabled.
   kvMount: kv-development
   # Shared, identity-templated JWT role on the jwt-development-tenants backend.
   # The issued token self-scopes to the calling tenant's prefix via its alias

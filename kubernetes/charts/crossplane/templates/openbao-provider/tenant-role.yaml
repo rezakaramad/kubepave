@@ -1,6 +1,6 @@
-{{- if and .Values.vaultProvider.enabled .Values.vaultProvider.tenantAccessor }}
-{{- $accessor := .Values.vaultProvider.tenantAccessor }}
-{{- $mount := .Values.vaultProvider.tenantKvMount }}
+{{- if and .Values.openbaoProvider.enabled .Values.openbaoProvider.tenantAccessor }}
+{{- $accessor := .Values.openbaoProvider.tenantAccessor }}
+{{- $mount := .Values.openbaoProvider.tenantKvMount }}
 # The identity template resolves the tenant segment from the caller's alias name, so a
 # token minted for tenant <t> only reaches <mount>/data/<t>/* and <mount>/metadata/<t>/*.
 # No list/read at the mount root, so tenants cannot enumerate each other's prefixes.
@@ -15,7 +15,7 @@ metadata:
 spec:
   providerConfigRef:
     kind: ClusterProviderConfig
-    name: vault
+    name: openbao
   managementPolicies: ["Create", "Observe", "Update", "Delete"]
   forProvider:
     name: tenant-policy
@@ -41,10 +41,10 @@ metadata:
 spec:
   providerConfigRef:
     kind: ClusterProviderConfig
-    name: vault
+    name: openbao
   managementPolicies: ["Create", "Observe", "Update", "Delete"]
   forProvider:
-    backend: {{ .Values.vaultProvider.tenantJwtBackend | quote }}
+    backend: {{ .Values.openbaoProvider.tenantJwtBackend | quote }}
     roleName: tenant
     roleType: jwt
     boundAudiences:

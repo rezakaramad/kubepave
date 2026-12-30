@@ -1,4 +1,4 @@
-{{- if and .Values.vault.enabled .Values.vault.oidc.enabled }}
+{{- if and .Values.openbao.enabled .Values.openbao.oidc.enabled }}
 {{- $tenant := .Values.tenant }}
 
 # Group alias that maps the Entra ID `roles` claim value (== tenant name, the
@@ -22,7 +22,7 @@ metadata:
 spec:
   providerConfigRef:
     kind: ClusterProviderConfig
-    name: {{ .Values.vault.providerConfigName | quote }}
+    name: {{ .Values.openbao.providerConfigName | quote }}
 
   managementPolicies: ["Create", "Observe", "Update", "Delete"]
 
@@ -31,7 +31,7 @@ spec:
     # tenant name), not the oidc-<tenant> resource name, or the external-group
     # match fails and the user lands with only the `default` policy.
     name: {{ $tenant.name | lower | quote }}
-    mountAccessor: {{ required "vault.oidc.mountAccessor is required when vault.oidc.enabled is true" .Values.vault.oidc.mountAccessor | quote }}
+    mountAccessor: {{ required "openbao.oidc.mountAccessor is required when openbao.oidc.enabled is true" .Values.openbao.oidc.mountAccessor | quote }}
     canonicalIdRef:
       name: {{ printf "oidc-%s" ($tenant.name | lower) }}
 {{- end }}
