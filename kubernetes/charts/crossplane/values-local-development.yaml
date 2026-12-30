@@ -36,6 +36,6 @@ compositeResources:
 
   xAppRegistration:
     enabled: true
-    packageTag: v0.4.1
+    packageTag: v0.4.2
     # Published by local/kind/publish-oidc.sh; Entra ID trusts ServiceAccount tokens from it.
     clusterIssuerURL: https://rezakaramad.github.io/kubepave/development
