@@ -93,6 +93,34 @@ copy_cluster_ca() {
 }
 
 
+# Point a JWT auth backend at a cluster's keys and issuer. OpenBao fetches the JWKS while writing the
+# config, so it fails while that API server is briefly unreachable (e.g. during Argo CD syncs on a fresh
+# cluster); retry for up to 5 minutes and show OpenBao's own error if it still fails.
+write_jwt_config() {
+  # Function arguments:
+  #   $1: auth path (e.g. jwt-management)
+  #   $2: cluster name (management or development)
+  #   $3: in-pod path of the cluster CA (from copy_cluster_ca)
+  local auth_path=$1 cluster=$2 ca_path=$3
+  local jwks_url output
+  jwks_url="$(cluster_api_url "$cluster")/openid/v1/jwks"
+
+  for _ in $(seq 1 60); do
+    if output=$(bao_exec "bao write auth/${auth_path}/config \
+        jwks_url='${jwks_url}' \
+        jwks_ca_pem=@${ca_path} \
+        bound_issuer='$(sa_issuer "$cluster")'" 2>&1); then
+      return 0
+    fi
+    sleep 5
+  done
+
+  err "Failed to configure $auth_path (JWKS: $jwks_url):"
+  err "$output"
+  exit 1
+}
+
+
 # -----------------------------------------------------------------------------
 # Configure the platform JWT auth backend for a cluster (root namespace).
 #
@@ -117,21 +145,7 @@ configure_platform_cluster_jwt() {
   bao_exec "bao auth enable -path=${auth_path} jwt 2>/dev/null || true"
 
   log "Configuring $auth_path backend..."
-  local ok=false
-  for i in $(seq 1 20); do
-    if bao_exec "bao write auth/${auth_path}/config \
-        jwks_url='${jwks_url}' \
-        jwks_ca_pem=@${ca_path} \
-        bound_issuer='$(sa_issuer "$cluster")'" >/dev/null 2>&1; then
-      ok=true
-      break
-    fi
-    sleep 3
-  done
-  if [ "$ok" != "true" ]; then
-    err "Failed to configure $auth_path — API server not reachable at $jwks_url"
-    exit 1
-  fi
+  write_jwt_config "$auth_path" "$cluster" "$ca_path"
 
   bao_exec "bao write auth/${auth_path}/role/shared \
     role_type=jwt \
@@ -192,21 +206,7 @@ configure_provider_admin_auth() {
 
   bao_exec "bao auth enable -path=${auth_path} jwt 2>/dev/null || true"
 
-  local ok=false
-  for i in $(seq 1 20); do
-    if bao_exec "bao write auth/${auth_path}/config \
-        jwks_url='${jwks_url}' \
-        jwks_ca_pem=@${ca_path} \
-        bound_issuer='$(sa_issuer "$cluster")'" >/dev/null 2>&1; then
-      ok=true
-      break
-    fi
-    sleep 3
-  done
-  if [ "$ok" != "true" ]; then
-    err "Failed to configure root $auth_path — API server not reachable at $jwks_url"
-    exit 1
-  fi
+  write_jwt_config "$auth_path" "$cluster" "$ca_path"
 
   bao_exec "bao write auth/${auth_path}/role/provider-vault \
     role_type=jwt \
@@ -244,21 +244,7 @@ configure_tenant_jwt() {
   bao_exec "bao auth enable -path=${auth_path} jwt 2>/dev/null || true"
 
   log "Configuring $auth_path JWKS (${jwks_url})..."
-  local ok=false
-  for i in $(seq 1 20); do
-    if bao_exec "bao write auth/${auth_path}/config \
-        jwks_url='${jwks_url}' \
-        jwks_ca_pem=@${ca_path} \
-        bound_issuer='$(sa_issuer "$cluster")'" >/dev/null 2>&1; then
-      ok=true
-      break
-    fi
-    sleep 3
-  done
-  if [ "$ok" != "true" ]; then
-    err "Failed to configure $auth_path — API server not reachable at $jwks_url"
-    exit 1
-  fi
+  write_jwt_config "$auth_path" "$cluster" "$ca_path"
 
   # Accessor for this backend. tenant-policy and the `tenant` role are managed by
   # Crossplane provider-vault, which needs this accessor in its values.
