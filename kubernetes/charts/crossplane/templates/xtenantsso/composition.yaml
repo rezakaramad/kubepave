@@ -26,8 +26,9 @@ spec:
             displayName: ArgoCD
             appRegObjectID: 805df85c-99e7-4e82-979f-242334735f59 # The ObjectID of the App Registration
             enterpriseAppObjectID: 622026ce-04e7-4b50-be99-f4302860da61 # The ObjectID of the Enterprise App
-          - name: vault
-            displayName: Vault
+          # name seeds the immutable app role IDs; renaming it replaces every tenant's group and role.
+          - name: openbao
+            displayName: OpenBao
             appRegObjectID: ae09d0bb-9255-48f7-8237-0ecf24228334 # The ObjectID of the App Registration
             enterpriseAppObjectID: 90335c29-5e38-4f3f-9f44-cfa9cb88cf1e # The ObjectID of the Enterprise App
 
