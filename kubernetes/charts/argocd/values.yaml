@@ -34,7 +34,7 @@ applicationFolder:
   path: argocd/
 
 # Workload clusters ArgoCD must manage.
-# Credentials are pulled from Vault via ExternalSecret (clusters-credential.yaml).
+# Credentials are pulled from OpenBao via ExternalSecret (clusters-credential.yaml).
 clusterCredentials: []
 
 # -------------------------------------------------------------------------------

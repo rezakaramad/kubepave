@@ -174,7 +174,7 @@ configure_platform_cluster_jwt() {
 # -----------------------------------------------------------------------------
 # Configure the ROOT admin auth for crossplane provider-vault.
 #
-# provider-vault runs on the management cluster with a vault-agent sidecar that
+# provider-vault runs on the management cluster with an OpenBao Agent sidecar that
 # logs in with the provider-vault ServiceAccount JWT. It authenticates at the
 # ROOT namespace (it needs sys/namespaces + cross-namespace mount/policy access)
 # and receives the openbao-admin-policy written by the chart postStart hook.

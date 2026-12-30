@@ -79,10 +79,10 @@ store "backstage/client-secrets/backstage/value" "backstage_client_secret_value"
 store "backstage/client-secrets/backstage/id" "backstage_client_secret_id"
 
 # -------------------------------
-# OpenBAO (Vault)
+# OpenBao
 # -------------------------------
-store "openbao/client-id" "vault_client_id"
-store "openbao/client-secrets/vault/value" "vault_client_secret_value"
-store "openbao/client-secrets/vault/id" "vault_client_secret_id"
+store "openbao/client-id" "openbao_client_id"
+store "openbao/client-secrets/vault/value" "openbao_client_secret_value"
+store "openbao/client-secrets/vault/id" "openbao_client_secret_id"
 
 echo "✅ Secrets stored in pass"

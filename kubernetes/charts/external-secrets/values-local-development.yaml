@@ -1,5 +1,5 @@
 # Shared secrets are stored in a cluster-wide store.
-# JWT auth: Vault validates the ESO pod's SA token against this cluster's API
+# JWT auth: OpenBao validates the ESO pod's SA token against this cluster's API
 # server OIDC endpoint. No long-lived reviewer token needed.
 clusterSecretStore:
   provider:

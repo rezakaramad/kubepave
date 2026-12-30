@@ -16,7 +16,7 @@ secret is generated for it:
 setup-secrets.sh
   → creates argocd-manager SA + ClusterRoleBinding on development
   → generates a long-lived SA token Secret
-  → stores { server, token } in Vault at local/argocd/clusters/<name>
+  → stores { server, token } in OpenBao at local/argocd/clusters/<name>
   → ESO materialises it as an ArgoCD cluster Secret in the argocd namespace
   → ArgoCD uses that token to reach https://api.<env>.k8s.rezakara.demo:6443
 ```

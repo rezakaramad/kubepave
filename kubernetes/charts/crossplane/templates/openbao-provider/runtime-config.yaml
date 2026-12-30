@@ -2,12 +2,12 @@
 
 # A DeploymentRuntimeConfig is a Crossplane object that controls how the provider's controller pod is deployed.
 #
-# 1. Pins the pod to a stable ServiceAccount (provider-vault) so Vault's JWT role can bind to a known subject:
+# 1. Pins the pod to a stable ServiceAccount (provider-vault) so OpenBao's JWT role can bind to a known subject:
 #      system:serviceaccount:crossplane-system:provider-vault
-# 2. Injects a Vault Agent sidecar that authenticates to Vault via JWT (same model as ESO)
+# 2. Injects an OpenBao Agent sidecar that authenticates to OpenBao via JWT (same model as ESO)
 # and writes a short-lived token to the shared in-memory /vault/secrets volume.
 # The provider container reads the token from there.
-#      - vault-jwt: projected SA token with the Vault audience, consumed by the agent for auth/jwt-management/login.
+#      - vault-jwt: projected SA token with the OpenBao audience, consumed by the agent for auth/jwt-management/login.
 #      - vault-token: in-memory sink shared between the agent and the provider; the token never touches disk or a K8s Secret.
 apiVersion: pkg.crossplane.io/v1beta1
 kind: DeploymentRuntimeConfig

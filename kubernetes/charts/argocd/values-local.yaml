@@ -28,7 +28,7 @@ selfSignedRootCA:
 # ------------------------------------------------------------------------------
 # -- Argo CD managed clusters
 # ------------------------------------------------------------------------------
-# Credentials are pulled from Vault via ExternalSecret (clusters-credential.yaml).
+# Credentials are pulled from OpenBao via ExternalSecret (clusters-credential.yaml).
 clusterCredentials:
   - name: kind-development
     environment: development

@@ -86,7 +86,7 @@ bao_exec() {
 # -----------------------------------------------------------------------------
 # Push 'root-ca' to OpenBao so any namespace can pull it via ExternalSecret
 # -----------------------------------------------------------------------------
-push_root_ca_to_vault() {
+push_root_ca_to_openbao() {
   log "Pushing root-ca into OpenBao..."
 
   # Read the root CA from the management cluster's 'root-ca' secret
@@ -444,7 +444,7 @@ main() {
     --for=condition=Ready \
     --timeout=60s
 
-  push_root_ca_to_vault
+  push_root_ca_to_openbao
   create_github_app_secret_argocd
   create_github_app_secret_crossplane
   create_argocd_app_registration_azure
