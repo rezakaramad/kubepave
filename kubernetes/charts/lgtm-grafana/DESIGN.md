@@ -323,7 +323,19 @@ Costs: one pod, one route and one Entra app registration per tenant.
 - The `XAppRegistration` (function `xappregistration` in crosskit) gives each tenant its own Entra app registration, so each app owns its tenant's redirect URI and onboarding needs no OpenTofu run. It has no client secret: it sets `serviceAccountName` to the Grafana pod's ServiceAccount, so the app gets a federated identity credential, and an oauth2-proxy sidecar in the Grafana pod signs users in with that ServiceAccount's token (Grafana 13 cannot do this itself; it trusts the sidecar through `auth.proxy` on 127.0.0.1). The XR writes the client ID to a Secret in `observability` and reports the app's IDs in its status. The tenant's `XTenantSSO` lists it under `spec.dynamicEntraApps`, so `xtenantsso` creates the tenant's group, app role and role assignment on it, as it does for Argo CD and OpenBao.
 - A dedicated Traefik gateway, `grafana-traefik` in `platform-system`, serves `*.grafana.mgmt.rezakara.demo` with its own wildcard certificate and accepts routes only from `observability`. The default wildcard certificate covers only one label, so it cannot serve that name. The shared platform Grafana uses it too, at `platform.grafana.mgmt.rezakara.demo`.
 - Pods carry the label `platform.rezakara.demo/component: grafana`, which the Mimir, Loki and Tempo NetworkPolicies allow.
-- Login needs the tenant name in the `roles` claim (`role_attribute_strict`), and users get at most Editor, which cannot change datasources.
+- Login is limited to the tenant's group: the enterprise application requires a role assignment, so Entra only issues tokens to members of `ACL.PLT.Grafana.Tenant.<Name>`. Users land as Editor, which cannot change datasources.
+
+### Why an oauth2-proxy sidecar
+
+We want no Entra client secret for tenant Grafana. Instead the pod proves who it is with its ServiceAccount token, which Entra trusts through the app's federated identity credential (workload identity federation).
+
+Grafana 13.1.3 cannot sign users in that way. Its Entra ID login code ([`azuread_oauth.go`](https://github.com/grafana/grafana/blob/v13.1.3/pkg/login/social/connectors/azuread_oauth.go), see `Exchange()`) only sends client credentials for `client_secret_post` and `managed_identity` (Azure-hosted only) when it exchanges the login code. `workload_identity` sends none, so the exchange fails; only token refresh reads the token file. The docs promise more than the code does.
+
+oauth2-proxy (v7.15) can: its `entra-id` provider with `--entra-id-federated-token-auth` sends the projected ServiceAccount token (audience `api://AzureADTokenExchange`) as the client assertion. So oauth2-proxy handles the login and passes the user to Grafana in the `X-Forwarded-Email` header, which Grafana accepts through `auth.proxy`.
+
+It runs as a sidecar, not as its own Deployment, because Grafana must trust that header only from the proxy. In the same pod that is simply `whitelist = 127.0.0.1`; a header sent from anywhere else gets 401. A separate Deployment would need pod IP ranges or signed JWTs to get the same guarantee.
+
+The proxy's cookie secret is generated in the cluster by External Secrets, so tenant Grafana has no Entra secret at all.
 
 **Before turning it on for a tenant** (`grafana.enabled` is off by default and not set in the `xtenantargo` composition yet)
 - Release `function-xappregistration` and `function-xtenantsso` v0.3.0, and enable `compositeResources.xAppRegistration` in the crossplane chart.
