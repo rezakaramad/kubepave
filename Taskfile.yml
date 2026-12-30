@@ -76,7 +76,7 @@ tasks:
           echo "⚠️  ACTION REQUIRED: the OpenBao OIDC accessor changed."
           echo "   New:     ${accessor:-<not found in .platform.env>}"
           echo "   In Git:  ${current:-<empty>}"
-          echo "   Set openbaoProvider.oidcAccessor in kubernetes/charts/crossplane/values-local-management.yaml,"
+          echo "   Run ./local/kind/update-accessors.sh (sets openbaoProvider.oidcAccessor/tenantAccessor),"
           echo "   commit, push and sync crossplane-management."
         else
           echo "✅ OIDC accessor in kubernetes/charts/crossplane/values-local-management.yaml is up to date ($accessor)"
