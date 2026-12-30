@@ -26,6 +26,9 @@ spec:
         # holds Application.ReadWrite.OwnedBy.
         crossplaneServicePrincipalID: cc92307f-d17f-41bb-b98f-c65b0cdc6000
 
+        # This cluster's ServiceAccount token issuer, for XRs that set serviceAccountName.
+        clusterIssuerURL: {{ required "compositeResources.xAppRegistration.clusterIssuerURL is required" .Values.compositeResources.xAppRegistration.clusterIssuerURL | quote }}
+
         # The provider config all resources should reference.
         providerConfigRef:
           name: azuread
