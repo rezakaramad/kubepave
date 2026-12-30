@@ -70,7 +70,6 @@ entraIdProvider:
     - approles.applications.azuread.m.upbound.io
     - roleassignments.app.azuread.m.upbound.io
     - federatedidentitycredentials.applications.azuread.m.upbound.io
-    - passwords.applications.azuread.m.upbound.io
     - permissiongrants.serviceprincipaldelegated.azuread.m.upbound.io
     - groups.groups.azuread.m.upbound.io
 
@@ -91,6 +90,6 @@ compositeResources:
 
   xAppRegistration:
     enabled: true
-    packageTag: v0.3.0
+    packageTag: v0.4.0
     # Published by local/kind/publish-oidc.sh; Entra ID trusts ServiceAccount tokens from it.
     clusterIssuerURL: https://rezakaramad.github.io/kubepave/management
