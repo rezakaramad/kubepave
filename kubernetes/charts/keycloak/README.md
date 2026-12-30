@@ -1,6 +1,6 @@
 # Keycloak
 
-Keycloak v26 deployed as an identity broker for the management cluster. All real user identities come from Entra ID; Keycloak acts as the single OIDC provider downstream apps (ArgoCD, Vault, etc.) trust.
+Keycloak v26 deployed as an identity broker for the management cluster. All real user identities come from Entra ID; Keycloak acts as the single OIDC provider downstream apps (ArgoCD, OpenBao, etc.) trust.
 
 ## Architecture
 
@@ -28,7 +28,7 @@ Deployed via ArgoCD. The chart provisions everything in the `keycloak` namespace
 |------|--------------|
 | -10  | ExternalSecrets for `keycloak-admin` and `azuread` credentials are created |
 | 5    | Bootstrap Job runs (see below) |
-| 20   | `crossplane` credentials secret is materialised from Vault (written by the Job) |
+| 20   | `crossplane` credentials secret is materialised from OpenBao (written by the Job) |
 | 25   | Keycloak `management` Realm is created via Crossplane |
 | 30   | Groups (`platform-admins`) created |
 | 35   | `realm-management` client observed |
@@ -38,11 +38,11 @@ Deployed via ArgoCD. The chart provisions everything in the `keycloak` namespace
 
 The StatefulSet and PostgreSQL (`cloudnative-pg`) are deployed independently by the Keycloak Helm chart dependency. Keycloak is exposed at `https://oidc.mgmt.rezakara.demo` via a Traefik HTTPRoute.
 
-## Secrets from Vault
+## Secrets from OpenBao
 
-All secrets are synced from Vault via ExternalSecret:
+All secrets are synced from OpenBao via ExternalSecret:
 
-| K8s Secret | Vault Path | Purpose |
+| K8s Secret | OpenBao Path | Purpose |
 |---|---|---|
 | `keycloak-admin` | `keycloak/admin` | Keycloak `admin` user credentials; also used by the StatefulSet as `KC_BOOTSTRAP_ADMIN_*` |
 | `azuread` | `keycloak/azure/apps/keycloak` | Entra ID app `client_id` + `client_secret` for the OIDC broker |
@@ -54,10 +54,10 @@ The Job runs once at sync-wave 5, before Crossplane configures any realm resourc
 
 1. Waits for Keycloak to be reachable on TCP
 2. Authenticates to Keycloak as the `admin` user (from `keycloak-admin` secret)
-3. Authenticates to Vault using the `keycloak` ServiceAccount (Kubernetes auth, role `keycloak`)
+3. Authenticates to OpenBao using the `keycloak` ServiceAccount (Kubernetes auth, role `keycloak`)
 4. Creates the `crossplane-admin` OIDC client in the `master` realm (service account client, no user login)
 5. Grants the `admin` realm role to the client's service account
-6. Fetches the generated client secret and writes it to `local/keycloak/crossplane` in Vault
+6. Fetches the generated client secret and writes it to `local/keycloak/crossplane` in OpenBao
 
 The Job is idempotent — it checks for the client's existence before creating it.
 
@@ -93,7 +93,7 @@ The `keycloak-admin` Secret is unavoidable for the StatefulSet — Keycloak requ
 
 **Known improvement — bootstrap Job credential exposure**
 
-The Job currently reads `ADMIN_USER`/`ADMIN_PASSWORD` from the `keycloak-admin` Secret as env vars. A stricter approach: move the Vault fetch to the start of the Job script, pull credentials at runtime via `vault kv get`, and remove the env vars from the Job spec entirely. This limits the admin credentials to the StatefulSet only.
+The Job currently reads `ADMIN_USER`/`ADMIN_PASSWORD` from the `keycloak-admin` Secret as env vars. A stricter approach: move the OpenBao fetch to the start of the Job script, pull credentials at runtime via `vault kv get`, and remove the env vars from the Job spec entirely. This limits the admin credentials to the StatefulSet only.
 
 **NOTE:** Keycloak is the authentication gateway for all downstream services. A Keycloak outage means users cannot log in to any of these services. Current setup runs a single instance, suitable for local development setup and showcasing.
 

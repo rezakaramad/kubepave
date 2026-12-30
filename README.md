@@ -165,7 +165,7 @@ kubectl rollout restart deployment argocd-server -n argocd
 #### OpenBao OIDC mount accessor
 Every `task kind:up` recreates the OpenBao instance from scratch, and enabling
 the `oidc` auth method assigns a **new, random mount accessor** (`auth_oidc_<id>`).
-The per-tenant Vault `GroupAlias` is pinned to this accessor, so a value left
+The per-tenant OpenBao `GroupAlias` is pinned to this accessor, so a value left
 over from a previous run is stale and the alias fails to reconcile with:
 ```
 Code: 400. Errors: * invalid mount accessor "auth_oidc_xxxxxxxx"

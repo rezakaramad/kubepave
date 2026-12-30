@@ -12,7 +12,7 @@ metadata:
 spec:
   package: {{ .Values.vaultProvider.providerPackage }}
   # Pin the provider pod to the stable provider-vault ServiceAccount (see
-  # runtime-config.yaml) so Vault's Kubernetes auth role can bind to a known
+  # runtime-config.yaml) so OpenBao's Kubernetes auth role can bind to a known
   # subject instead of the auto-generated per-revision SA name.
   runtimeConfigRef:
     name: provider-vault

@@ -1,8 +1,8 @@
 {{- if .Values.vaultProvider.enabled }}
 
 # auto_auth logs in to the jwt-management backend using the provider-vault
-# ServiceAccount token (projected with the Vault audience). A template renders
-# the resulting short-lived Vault token as JSON to the shared /vault/secrets/token
+# ServiceAccount token (projected with the OpenBao audience). A template renders
+# the resulting short-lived OpenBao token as JSON to the shared /vault/secrets/token
 # file, which the provider-vault container reads each reconcile. The agent keeps
 # the token renewed and re-authenticates when it expires — no static secret.
 apiVersion: v1

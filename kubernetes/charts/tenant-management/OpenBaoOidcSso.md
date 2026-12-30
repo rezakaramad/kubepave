@@ -1,9 +1,9 @@
-# Vault SSO for tenant operators (Policy + Group + GroupAlias)
+# OpenBao SSO for tenant operators (Policy + Group + GroupAlias)
 
-`AuthBackendRole` (see the sibling doc) is for **machines** — a pod logs into Vault
+`AuthBackendRole` (see the sibling doc) is for **machines** — a pod logs into OpenBao
 with its Kubernetes ServiceAccount token.
 
-These three objects are for **humans** — a tenant operator logs into the Vault UI/CLI
+These three objects are for **humans** — a tenant operator logs into the OpenBao UI/CLI
 with their Azure Entra ID account and should see **only their own tenant's secrets**.
 
 They are created per tenant by this chart:
@@ -29,7 +29,7 @@ One sentence:
 The label is not magic — the platform puts it there. For every tenant, the
 `xtenantsso` Crossplane function creates on the Entra side:
 
-1. An **App Role** on the Vault app registration with `Value = <tenant name>`.
+1. An **App Role** on the OpenBao app registration with `Value = <tenant name>`.
 2. An Entra **security group** the tenant's people belong to.
 3. A **role assignment** linking that group to the app role.
 
@@ -59,9 +59,9 @@ canonicalIdRef: oidc-pillow-factory
 
 # The entire flow in one picture
 
-A tenant operator runs `vault login -method=oidc` and is sent to Entra ID.
+A tenant operator runs `bao login -method=oidc` and is sent to Entra ID.
 Entra returns a signed token whose `roles` claim contains the tenant name.
-Vault's `oidc` role reads that claim (`groups_claim=roles`) and looks for a
+OpenBao's `oidc` role reads that claim (`groups_claim=roles`) and looks for a
 GroupAlias with the same name on the `oidc` method. If it matches, the user's
 entity joins the external Group for this session, which attaches the tenant
 Policy — so the token can touch only `kv-development/data/pillow-factory/*`.
@@ -70,7 +70,7 @@ No match means only the built-in `default` policy: no tenant access at all.
 ```
 ┌───────────────────────────────┐
 │ Tenant operator (a person)    │
-│ vault login -method=oidc      │
+│ bao login -method=oidc        │
 └───────────────┬───────────────┘
                 │ browser redirect
                 ▼
@@ -85,7 +85,7 @@ No match means only the built-in `default` policy: no tenant access at all.
                 │ roles = ["pillow-factory"]   ← the label
                 ▼
 ┌───────────────────────────────┐
-│ Vault oidc auth method        │
+│ OpenBao oidc auth method      │
 │ role "default"                │
 │ groups_claim = roles          │
 │ reads "pillow-factory"        │
@@ -117,7 +117,7 @@ No match means only the built-in `default` policy: no tenant access at all.
 
 # Why three objects and not one
 
-Each answers a different question, and Vault won't let you merge them:
+Each answers a different question, and OpenBao won't let you merge them:
 
 - **Policy** → *what* can they touch? (rules only, no login matching)
 - **Group** → *who* gets it? (a bucket of identities, no rules inline)
