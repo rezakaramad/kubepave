@@ -25,19 +25,14 @@ spec:
       disable_login_form: "true"
     users:
       auto_assign_org_role: Editor
-    auth.azuread:
+    # The oauth2-proxy sidecar signs users in to Entra ID and passes the email. Only it can set the header:
+    # it is the only caller on 127.0.0.1. Entra only lets members of the tenant's Grafana group in.
+    auth.proxy:
       enabled: "true"
-      name: Microsoft
-      auth_url: https://login.microsoftonline.com/{{ .Values.grafana.entraTenantId }}/oauth2/v2.0/authorize
-      token_url: https://login.microsoftonline.com/{{ .Values.grafana.entraTenantId }}/oauth2/v2.0/token
-      allowed_organizations: {{ .Values.grafana.entraTenantId | quote }}
-      allow_sign_up: "true"
-      scopes: openid email profile
-      use_pkce: "true"
-      # Entra only lets members of the tenant's Grafana group in (app role assignment required). The connector
-      # ignores role_attribute_path and maps only Viewer/Editor/Admin app roles, so users get auto_assign_org_role.
-      skip_org_role_sync: "true"
-      allow_assign_grafana_admin: "false"
+      header_name: X-Forwarded-Email
+      header_property: email
+      auto_sign_up: "true"
+      whitelist: 127.0.0.1
 
   # Admin credentials come from the grafana-admin Secret instead; the operator uses them to manage this instance.
   disableDefaultAdminSecret: true
@@ -69,17 +64,6 @@ spec:
                 limits:
                   memory: 384Mi
               env:
-                # The tenant's own Entra app; the XAppRegistration writes both Secrets.
-                - name: GF_AUTH_AZUREAD_CLIENT_ID
-                  valueFrom:
-                    secretKeyRef:
-                      name: client-id-grafana-{{ $tenant.name | lower }}
-                      key: client-id
-                - name: GF_AUTH_AZUREAD_CLIENT_SECRET
-                  valueFrom:
-                    secretKeyRef:
-                      name: client-secret-grafana-{{ $tenant.name | lower }}
-                      key: attribute.value
                 - name: GF_SECURITY_ADMIN_USER
                   valueFrom:
                     secretKeyRef:
@@ -90,10 +74,117 @@ spec:
                     secretKeyRef:
                       name: grafana-admin
                       key: admin-password
+            - name: oauth2-proxy
+              image: {{ .Values.grafana.oauth2Proxy.image }}
+              args:
+                - --provider=entra-id
+                - --oidc-issuer-url=https://login.microsoftonline.com/{{ .Values.grafana.entraTenantId }}/v2.0
+                - --entra-id-federated-token-auth=true
+                - --redirect-url=https://{{ $tenant.name | lower }}.{{ .Values.grafana.hostSuffix }}/oauth2/callback
+                - --upstream=http://127.0.0.1:3000
+                - --http-address=0.0.0.0:4180
+                - --email-domain=*
+                - --scope=openid email profile
+                - --oidc-email-claim=preferred_username
+                - --skip-provider-button=true
+                - --reverse-proxy=true
+              env:
+                - name: AZURE_FEDERATED_TOKEN_FILE
+                  value: /var/run/secrets/azure/tokens/azure-identity-token
+                # The tenant's own Entra app; the XAppRegistration writes this Secret.
+                - name: OAUTH2_PROXY_CLIENT_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: client-id-grafana-{{ $tenant.name | lower }}
+                      key: client-id
+                - name: OAUTH2_PROXY_COOKIE_SECRET
+                  valueFrom:
+                    secretKeyRef:
+                      name: {{ $name }}-oauth2-proxy
+                      key: cookie-secret
+              ports:
+                - name: oauth2-proxy
+                  containerPort: 4180
+              readinessProbe:
+                httpGet:
+                  path: /ping
+                  port: oauth2-proxy
+              resources:
+                requests:
+                  cpu: 5m
+                  memory: 16Mi
+                limits:
+                  memory: 64Mi
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                capabilities:
+                  drop: ["ALL"]
+              volumeMounts:
+                - name: azure-token
+                  mountPath: /var/run/secrets/azure/tokens
+                  readOnly: true
           volumes:
             - name: grafana-data
               persistentVolumeClaim:
                 claimName: {{ $name }}-pvc
+            # The Grafana ServiceAccount's token for Entra ID; the XAppRegistration's federated credential trusts it.
+            - name: azure-token
+              projected:
+                sources:
+                  - serviceAccountToken:
+                      audience: api://AzureADTokenExchange
+                      expirationSeconds: 3600
+                      path: azure-identity-token
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}-oauth2-proxy
+  namespace: {{ .Values.grafana.namespace }}
+  labels:
+    platform.rezakara.demo/tenant: {{ $tenant.name | lower | quote }}
+spec:
+  selector:
+    app: {{ $name }}
+  ports:
+    - name: http
+      port: 4180
+      targetPort: oauth2-proxy
+---
+# The oauth2-proxy session cookie key, generated once in the cluster. Not an Entra credential.
+apiVersion: generators.external-secrets.io/v1alpha1
+kind: Password
+metadata:
+  name: {{ $name }}-oauth2-proxy-cookie
+  namespace: {{ .Values.grafana.namespace }}
+spec:
+  length: 32
+  digits: 8
+  symbols: 0
+  noUpper: false
+  allowRepeat: true
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: {{ $name }}-oauth2-proxy
+  namespace: {{ .Values.grafana.namespace }}
+spec:
+  # Never regenerate: a new key would log every user out.
+  refreshInterval: "0"
+  target:
+    name: {{ $name }}-oauth2-proxy
+    template:
+      data:
+        cookie-secret: "{{ `{{ .password }}` }}"
+  dataFrom:
+    - sourceRef:
+        generatorRef:
+          apiVersion: generators.external-secrets.io/v1alpha1
+          kind: Password
+          name: {{ $name }}-oauth2-proxy-cookie
 ---
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
@@ -115,8 +206,8 @@ spec:
     - backendRefs:
         - group: ""
           kind: Service
-          name: {{ $name }}-service
-          port: 3000
+          name: {{ $name }}-oauth2-proxy
+          port: 4180
           weight: 1
       matches:
         - path:

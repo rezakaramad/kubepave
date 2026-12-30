@@ -1,7 +1,8 @@
 {{- if .Values.grafana.enabled }}
 {{- $tenant := .Values.tenant.name | lower }}
 
-# The tenant's own Grafana app registration in Entra ID. In the Grafana namespace, so the client ID and secret land next to it.
+# The tenant's own Grafana app registration in Entra ID. In the Grafana namespace, so the client ID Secret lands next to it.
+# It has no client secret: the oauth2-proxy sidecar signs in with the Grafana pod's ServiceAccount token.
 # The tenant's group, role and role assignment on it come from the XTenantSSO.
 apiVersion: idp.rezakara.demo/v1beta1
 kind: XAppRegistration
@@ -14,5 +15,7 @@ metadata:
 spec:
   displayName: {{ printf "Grafana (%s)" $tenant | quote }}
   redirectURIs:
-    - https://{{ $tenant }}.{{ .Values.grafana.hostSuffix }}/login/azuread
+    - https://{{ $tenant }}.{{ .Values.grafana.hostSuffix }}/oauth2/callback
+  # Created by the Grafana operator for the instance in grafana.yaml.
+  serviceAccountName: grafana-{{ $tenant }}-sa
 {{- end }}

@@ -35,6 +35,10 @@ grafana:
   hostSuffix: grafana.mgmt.rezakara.demo
   # Entra ID directory (tenant) ID that Grafana signs users in against.
   entraTenantId: c6ba6fd6-0fdd-4458-ad98-0c292dd79188
+  # Signs users in to Entra ID in front of Grafana, with the pod's ServiceAccount token instead of a client secret.
+  # 7.8 or newer is needed for --entra-id-federated-token-auth.
+  oauth2Proxy:
+    image: quay.io/oauth2-proxy/oauth2-proxy:v7.15.6
 
 harbor:
   enabled: false

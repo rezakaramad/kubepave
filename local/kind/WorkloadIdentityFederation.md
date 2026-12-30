@@ -151,6 +151,7 @@ the new issuer. Most of them still read the keys from the API servers, so they n
 | SeaweedFS STS | Pages URL | API server `/openid/v1/jwks` |
 | otel-gateway (`oidc` extension) | Pages URL | GitHub Pages, by discovery |
 | Entra ID (Crossplane app) | Pages URL | GitHub Pages |
+| Entra ID (apps from an `XAppRegistration` with `serviceAccountName`, e.g. tenant Grafana's oauth2-proxy) | Pages URL (`clusterIssuerURL` in the composition input) | GitHub Pages |
 
 - The API servers serve the same keys as Pages, because they sign with the same `sa.key`.
 - otel-gateway's `oidcauthextension` v0.163.0 has no `jwks_url`, so it uses discovery from Pages and needs internet
