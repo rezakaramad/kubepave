@@ -12,13 +12,12 @@ openbaoProvider:
   agentImage: quay.io/openbao/openbao:2.6.1
   address: http://openbao.openbao.svc.cluster.local:8200
   caCertSecret: root-ca
-  # Mount accessor of the OpenBao `oidc` auth method, captured at bootstrap by
-  # setup-openbao.sh and saved to .platform.env as OPENBAO_OIDC_ACCESSOR. Paste it
-  # here once after the first bootstrap and commit. When set, the xtenantargo
-  # composition turns on per-tenant OpenBao OIDC SSO (Policy/Group/GroupAlias) in
-  # the tenant-management chart. Leave empty to keep human SSO objects off.
-  oidcAccessor: "auth_oidc_dbe81c4e"
-  tenantAccessor: "auth_jwt_0c23fd6d"
+  # Mount accessors of the OpenBao `oidc` and `jwt-development-tenants` auth methods. They change on every
+  # cluster rebuild: setup-openbao.sh prints them (and saves them to .platform.env) and warns when these
+  # differ; update and commit after each rebuild. When oidcAccessor is set, the xtenant composition turns on
+  # per-tenant OpenBao OIDC SSO (Policy/Group/GroupAlias) in the tenant-management chart; empty keeps it off.
+  oidcAccessor: "auth_oidc_6b7a20d2"
+  tenantAccessor: "auth_jwt_a2fe7207"
 
   platformRoles:
     - name: keycloak
